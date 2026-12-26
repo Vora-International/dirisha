@@ -1,0 +1,5 @@
+const C='halisi-rent-1',CORE=['./','index.html','css/base.css','css/rent.css','js/app.js','js/config.js','js/store.js','js/ui.js','js/logo.js','js/pages.js','js/block.js','vendor/three.module.min.js','fonts/schibsted.woff2','fonts/geist-mono.woff2','img/favicon.svg'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;
+ e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(async()=>{const m=await caches.match(e.request,{ignoreSearch:true});if(m)return m;const s=e.request.url.replace(/([a-z])\.jpg$/,'$1-m.jpg'),n=await caches.match(s);if(n)return n;if(e.request.mode==='navigate')return caches.match('index.html');return Response.error()}))});
