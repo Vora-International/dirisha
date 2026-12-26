@@ -143,7 +143,7 @@ export function block(host, { units, floors, per, status, pick, selected, spin }
     r.setSize(a, b, false);
     cam.aspect = a / b;
     const f = Math.tan((cam.fov * Math.PI) / 360),
-      D = Math.max((W + 2.6) / 2 / (f * cam.aspect), (Hh + 3.6) / 2 / f);
+      D = Math.max((W + (cam.aspect < 1.5 ? 1.3 : 2.6)) / 2 / (f * cam.aspect), (Hh + 3.6) / 2 / f);
     cam.position.set(0, D * 0.2, D * 1.04);
     cam.lookAt(0, 0.2, 0);
     cam.updateProjectionMatrix();

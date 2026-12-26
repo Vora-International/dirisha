@@ -27,7 +27,7 @@ const openMenu = (o) => {
 const W = G.wordW;
 $('#foot').innerHTML =
   `<div class="wrap go"><h2>Look at your building.</h2><div><a class="btn" href="#setup">Set it up</a><a class="btn q" href="#building">Try the sample</a></div></div>
-<div class="wrap cols"><div><p>Who has paid, who owes and which door is empty. For landlords who collect rent by M-Pesa.</p></div><div><h3>Rent</h3><a href="#home">How it works</a><a href="#building">Building</a><a href="#tenant">Tenant page</a></div><div><h3>Your data</h3><a href="#privacy">Privacy</a><button id="rst">Reset to the sample</button></div><div><h3>Halisi</h3><a href="${SPACES}">Halisi Spaces</a></div></div>
+<div class="wrap cols"><div><p>Who has paid, who owes and which door is empty. For landlords who collect rent by <span class="nb">M-Pesa</span>.</p></div><div><h3>Rent</h3><a href="#home">How it works</a><a href="#building">Building</a><a href="#tenant">Tenant page</a></div><div><h3>Your data</h3><a href="#privacy">Privacy</a><button id="rst">Reset sample</button></div><div><h3>Halisi</h3><a href="${SPACES}">Halisi Spaces</a></div></div>
 <svg id="giant" viewBox="0 -78 ${W + 86} 80" role="img" aria-label="Halisi"><path fill="#fff" transform="translate(86 0)" d="${G.word}"/><path fill="#fff" transform="translate(-3.8 -77.4) scale(1.27)" d="${G.posts}"/><path id="gb" fill="#e0603a" d="${G.beacon}" transform="translate(-3.8 -77.4) scale(1.27)"/></svg>
 <div class="wrap end"><a href="${VORA}" target="_blank" rel="noopener" id="vora">Halisi Rent is a Vora product</a><span>Early version. The sample names and amounts are made up.</span></div>`;
 // routes
@@ -39,7 +39,7 @@ const ROUTES = { setup: R.setup, building: R.app, tenant: R.tenant, privacy },
     privacy: 'Privacy',
   };
 function privacy(v) {
-  v.innerHTML = `<div class="narrow"><h1 style="font-size:clamp(40px,6vw,76px)">Privacy</h1><div class="fields" style="margin-top:30px"><p>Everything you type stays in this browser, on this device. We cannot see your tenants or your money.</p><p>That also means we cannot get it back for you. If you clear this browser or lose the phone, it is gone. Save a backup from your building page.</p><p>A message leaves your phone only when you press send in WhatsApp.</p><button class="btn m" id="wipe" style="justify-self:start">Delete my data</button><p class="mute">A full policy comes with accounts and online saving.</p></div></div>`;
+  v.innerHTML = `<div class="narrow"><h1 style="font-size:clamp(40px,6vw,76px)">Privacy</h1><div class="fields" style="margin-top:30px"><p>Everything you type stays in this browser, on this device. We cannot see your tenants or your money.</p><p>That also means we cannot get it back for you. If you clear this browser or lose the phone, it is gone. Back up from your building page.</p><p>A message leaves your phone only when you press send in WhatsApp.</p><button class="btn m" id="wipe" style="justify-self:start">Delete my data</button><p class="mute">A full policy comes with accounts and online saving.</p></div></div>`;
   const b = $('#wipe');
   b.onclick = () => {
     if (!b.dataset.sure) {
@@ -114,7 +114,7 @@ document.addEventListener('click', (e) => {
       b.textContent = 'Press again to clear your building';
       setTimeout(() => {
         delete b.dataset.sure;
-        b.textContent = 'Reset to the sample';
+        b.textContent = 'Reset sample';
       }, 4000);
       return;
     }

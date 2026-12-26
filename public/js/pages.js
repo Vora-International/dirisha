@@ -176,7 +176,7 @@ export function app(v) {
     messages: () =>
       `<div class="rh"><div><h2 class="sub">Write to tenants</h2><form id="mf" class="fields" novalidate><div><label for="mt">To</label><select id="mt"><option value="owe">Everyone who owes (${s.owe.length})</option><option value="all">All tenants (${r.units.length - s.empty.length})</option></select></div><div><label for="mb">Message</label><textarea id="mb" rows="4" maxlength="300">Rent for ${r.building} is due on ${dueDay()}. Thank you.</textarea></div><button class="btn m" style="justify-self:start">Save message</button><p class="mute" style="font-size:15px">Messages are not sent by themselves yet. Press Send and WhatsApp opens with the words ready. You pick the tenant.</p></form></div><div><h2 class="sub">Saved</h2>${r.msgs.map((m, i) => `<div class="msg"><p>${esc(m.text)}</p><p class="mute">To ${esc(m.to)}, ${short(m.at)} <a class="link" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(m.text)}">Send on WhatsApp</a><button class="link" data-copy="${i}">Copy</button></p></div>`).join('') || '<p class="mute">No messages yet.</p>'}</div></div>`,
   }[tab]();
-  v.innerHTML = `<div class="top" style="margin-bottom:22px"><h1 style="font-size:clamp(34px,4.4vw,62px)">${esc(r.building)}</h1><div style="display:flex;flex-wrap:wrap;gap:4px 22px"><a class="link" href="#setup">New building</a><button class="link" id="bkp">Save a backup</button><label class="link" for="rst-f" style="margin:0;cursor:pointer;position:relative">Restore<input type="file" id="rst-f" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div></div>${r.sample ? '<p class="mute" style="margin:-8px 0 20px">This is a sample. Try anything, then set up your own.</p>' : ''}<nav class="tabs" aria-label="Rent">${T.map(([k, n]) => `<button data-t="${k}" ${k === tab ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>${body}`;
+  v.innerHTML = `<div class="top" style="margin-bottom:22px"><h1 style="font-size:clamp(34px,4.4vw,62px)">${esc(r.building)}</h1><div style="display:flex;flex-wrap:wrap;gap:4px 22px"><a class="link" href="#setup">New building</a><button class="link" id="bkp">Back up</button><label class="link" for="rst-f" style="margin:0;cursor:pointer;position:relative">Restore<input type="file" id="rst-f" accept="application/json,.json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div></div>${r.sample ? '<p class="mute" style="margin:-8px 0 20px">This is a sample. Try anything, then set up your own.</p>' : ''}<nav class="tabs" aria-label="Rent">${T.map(([k, n]) => `<button data-t="${k}" ${k === tab ? 'aria-current="page"' : ''}>${n}</button>`).join('')}</nav>${body}`;
   const go = (i) => {
     sel = i;
     if (tab !== 'units') {
@@ -189,7 +189,7 @@ export function app(v) {
     bind();
     if (innerWidth < 900)
       $('#up').scrollIntoView({
-        block: 'center',
+        block: 'start',
         behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth',
       });
   };

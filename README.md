@@ -9,6 +9,7 @@ Know who has paid. A landlord sees the building as it stands today: who has paid
 ```
 npm start            # http://localhost:3000, with the same security headers as the live site
 npm test             # a real browser clicks through everything (needs Python and Playwright)
+npm run test:devices  # every page on 15 screen sizes, from a small phone to a wide screen
 npm run format       # tidy the code
 ```
 
