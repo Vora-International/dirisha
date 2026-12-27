@@ -59,7 +59,13 @@ function privacy(v) {
 let cur = '',
   pos = {},
   B = null;
+// The new page is there at once, then fades up. This is a tool, so nobody waits for motion.
 function route() {
+  const first = !cur;
+  show();
+  if (!first && !still) (home.hidden ? view : home).animate([{ opacity: 0.25 }, { opacity: 1 }], 200);
+}
+function show() {
   const h = location.hash.slice(1) || 'home';
   pos[cur] = scrollY;
   const back = route.pop,
@@ -73,7 +79,10 @@ function route() {
     document.title = 'Halisi Rent';
     if (!B) {
       B = 1;
-      R.mount($('#hero-block'), { spin: true, pick: R.openDoor });
+      const u = R.tally(),
+        say = (n) => ($('#tally').textContent = `${n} of ${u.full} tenants have paid`);
+      say(u.paid);
+      R.mount($('#hero-block'), { spin: true, pick: R.openDoor, month: true, onPaid: say });
     }
   } else {
     if (B) {

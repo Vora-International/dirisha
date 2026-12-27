@@ -117,7 +117,6 @@
   display: block;
   height: 100%;
   background: var(--mur);
-  transition: width 0.8s var(--ease);
 }
 .ru {
   display: grid;
@@ -227,7 +226,7 @@
   margin-bottom: 0;
 }
 .block.hero {
-  height: min(74vh, 720px);
+  height: min(66vh, 680px);
 }
 .nogl .block {
   display: none;
@@ -295,4 +294,20 @@ label.link {
   .ru .block {
     height: 250px;
   }
+}
+
+/* how many have paid, counted as the doors change */
+.under {
+  display: flex;
+  margin-top: 34px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 30px;
+}
+#tally {
+  font-size: clamp(20px, 1.9vw, 27px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }

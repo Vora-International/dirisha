@@ -1,6 +1,6 @@
 // Halisi Rent: setup, landlord app and tenant page.
 import { state, change, replace, backup, restore, units as mk, status, ksh, iso, short } from './store.js';
-import { $, $$, esc, toast } from './ui.js';
+import { $, $$, calm, esc, toast } from './ui.js';
 import { SPACES } from './config.js';
 const WORD = { paid: 'Paid', part: 'Part paid', owing: 'Owing', empty: 'Empty' };
 let B = null,
@@ -27,6 +27,12 @@ const sum = (u) => ({
   owe: u.filter((x) => x.tenant && x.paid < x.rent),
   empty: u.filter((x) => !x.tenant),
 });
+export const tally = () => {
+  const f = state().units.filter((u) => u.tenant);
+  return { full: f.length, paid: f.filter((u) => u.paid >= u.rent).length };
+};
+let seen = null, // door colours last time the building was drawn, so only real changes move
+  bar = null;
 const month = () => new Date().toLocaleDateString('en-GB', { month: 'long' }),
   dueDay = () =>
     new Date(new Date().getFullYear(), new Date().getMonth() + 1, state().due).toLocaleDateString('en-GB', {
@@ -325,9 +331,25 @@ export function app(v) {
       app(v);
     };
   bind();
+  // the collected bar grows from where it stood before
+  const fill = $('.barr span', v);
+  if (fill) {
+    const to = fill.style.width;
+    if (!calm()) {
+      fill.animate([{ width: bar ?? '0%' }, { width: to }], {
+        duration: 700,
+        easing: 'cubic-bezier(.16,1,.3,1)',
+      });
+    }
+    bar = to;
+  }
   if (tab === 'units') {
     const h = $('#bl');
-    mount(h, { selected: sel, pick: go }).then((x) => {
+    const now = r.units.map(status),
+      from = seen?.length === now.length && seen.name === r.building ? seen : null;
+    seen = now;
+    seen.name = r.building;
+    mount(h, { selected: sel, pick: go, from }).then((x) => {
       B = x;
     });
   }

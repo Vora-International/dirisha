@@ -38,3 +38,4 @@ export const draft = (f) => {
     } catch {}
   };
 };
+export const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;

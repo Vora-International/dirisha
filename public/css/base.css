@@ -700,3 +700,19 @@ select:user-invalid {
 p {
   text-wrap: pretty;
 }
+
+/* pressing a button feels like pressing something */
+.btn:active {
+  transform: scale(0.98);
+}
+.btn {
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none;
+  }
+}
