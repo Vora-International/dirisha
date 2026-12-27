@@ -19,6 +19,7 @@ const seed = () => ({
   how: 'Paybill',
   no: '',
   units: units(3, 8),
+  site: { ...SITE(), kplc: true, solar: 4, borehole: true, tanks: 3, light: true },
   todos: [
     { id: 't1', text: 'Kitchen tap leaking in A4', done: false },
     { id: 't2', text: 'C2 lease ends on 31 January', done: false },
@@ -26,39 +27,31 @@ const seed = () => ({
   msgs: [],
   pays: [],
 });
-const NAMES = [
-  'Wanjiru K.',
-  'Otieno P.',
-  'Fatuma A.',
-  'Kamau J.',
-  'Chebet R.',
-  'Mutua D.',
-  'Akinyi L.',
-  'Njoroge S.',
-  'Halima M.',
-  'Kiprop E.',
-  'Nekesa T.',
-  'Omondi B.',
-  'Wambui G.',
-  'Barasa F.',
-  'Moraa N.',
-  'Abdi H.',
-  'Kendi M.',
-  'Ouma V.',
-  'Cherono J.',
-  'Maina W.',
-  'Atieno S.',
-  'Musyoka C.',
-];
-export function units(floors, per, blank) {
+// The sample uses initials only: a name says too much about a person.
+const NAMES =
+  'W.K. O.P. A.F. J.M. C.R. D.M. L.A. S.N. H.M. E.K. T.N. B.O. G.W. F.B. N.M. A.H. M.K. V.O. J.C. W.M. S.A. C.M.'.split(
+    ' ',
+  );
+// What stands around the building. Everything is off until the landlord turns it on.
+export const SITE = () => ({
+  town: 'nairobi',
+  kplc: false,
+  solar: 0,
+  borehole: false,
+  tanks: 0,
+  generator: false,
+  light: false,
+  notes: {},
+});
+export function units(floors, per, blank, kind) {
   let i = 0;
   const u = [];
   for (let f = 0; f < floors; f++)
     for (let n = 1; n <= per; n++) {
-      const id = String.fromCharCode(65 + f) + n;
+      const id = kind === 'houses' ? 'H' + (f * per + n) : String.fromCharCode(65 + f) + n;
       const empty = blank || id === 'B3' || id === 'C4';
       const rent = [18000, 21500, 18000, 25000][(f + n) % 4];
-      const tenant = empty ? '' : id === 'A4' ? 'Wanjiru K.' : NAMES[1 + (i++ % 21)];
+      const tenant = empty ? '' : id === 'A4' ? NAMES[0] : NAMES[1 + (i++ % 21)];
       const paid = empty ? 0 : id === 'A6' || id === 'C7' ? 0 : id === 'B5' ? 8000 : rent;
       u.push({ id, tenant, phone: '', rent, paid });
     }
@@ -82,11 +75,28 @@ export const valid = (s) =>
   s.todos.every((x) => x && t(x.id) && t(x.text)) &&
   s.msgs.every((x) => x && t(x.to) && t(x.text) && t(x.at)) &&
   s.pays.every((x) => x && t(x.unit) && t(x.who) && n(x.amt) && t(x.at));
+// Buildings saved before this version have no site. They open with the default.
+const PARTS = ['kplc', 'borehole', 'generator', 'light'];
+const fill = (s) => {
+  const o = s.site && typeof s.site === 'object' ? s.site : {},
+    d = SITE(),
+    whole = (v, max) => (Number.isInteger(v) && v >= 0 ? Math.min(max, v) : 0);
+  if (typeof o.town === 'string' && /^[a-z]{3,12}$/.test(o.town)) d.town = o.town;
+  for (const k of PARTS) d[k] = o[k] === true;
+  d.solar = whole(o.solar, 40);
+  d.tanks = whole(o.tanks, 6);
+  for (const k of [...PARTS, 'solar', 'tanks'])
+    if (typeof o.notes?.[k] === 'string') d.notes[k] = o.notes[k].slice(0, 80);
+  s.site = d;
+  if (s.kind !== 'houses') s.kind = 'flats';
+  return s;
+};
 let S;
 try {
   S = JSON.parse(localStorage.getItem(KEY));
 } catch {}
 if (!valid(S)) S = seed();
+fill(S);
 export const state = () => S;
 export function change(fn) {
   fn(S);
@@ -111,7 +121,7 @@ export function reset() {
   try {
     localStorage.removeItem(KEY);
   } catch {}
-  S = seed();
+  S = fill(seed());
 }
 export const backup = () => JSON.stringify(S, null, 1);
 export function restore(text) {
@@ -122,13 +132,13 @@ export function restore(text) {
     return false;
   }
   if (!valid(s)) return false;
-  replace(s);
+  replace(fill(s));
   return true;
 }
 addEventListener('storage', (e) => {
   if (e.key === KEY && e.newValue)
     try {
       const s = JSON.parse(e.newValue);
-      if (valid(s)) S = s;
+      if (valid(s)) S = fill(s);
     } catch {}
 });

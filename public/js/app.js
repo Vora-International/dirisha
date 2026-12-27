@@ -1,7 +1,8 @@
 import { reset } from './store.js';
-import { $, $$, lockup, toast } from './ui.js';
+import { $, $$, mark, lockup, toast } from './ui.js';
 import { G } from './logo.js';
-import { VORA, SPACES } from './config.js';
+import { VORA, SPACES, WHATSAPP } from './config.js';
+import { nav } from './nav.js';
 import * as R from './pages.js';
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches,
   home = $('#home'),
@@ -9,27 +10,63 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches,
   bar = $('#bar'),
   menu = $('#menu');
 // header, menu, footer
-const LINKS = [
-    ['#home', 'How it works'],
-    ['#building', 'Building'],
-    ['#tenant', 'Tenant page'],
-    [SPACES, 'Halisi Spaces'],
+const { open: openMenu, isOpen } = nav({
+  bar,
+  menu,
+  logo: { name: 'Halisi Rent', svg: lockup('rent', 30) },
+  mark: mark(400, false),
+  action: ['Add your building', '#setup'],
+  rows: [
+    [
+      'Your building',
+      '#building',
+      [
+        { img: 'img/building-day-m.webp', title: 'See every door', href: '#building' },
+        {
+          links: [
+            ['Add a building', '#setup'],
+            ['Record a payment', '#building'],
+            ['Back up or restore', '#building'],
+          ],
+        },
+        { img: 'img/building-night-m.webp', title: 'Who still owes', href: '#building' },
+      ],
+    ],
+    ['How it works', '#home'],
+    ['Tenant page', '#tenant'],
+    [
+      'Halisi Spaces',
+      SPACES,
+      [
+        { img: 'img/bays-m.jpg', title: 'Offices, godowns and shops', href: SPACES },
+        {
+          links: [
+            ['Find a space', SPACES + '/#find'],
+            ['List your space', SPACES + '/#list'],
+          ],
+        },
+        { img: 'img/jacaranda-m.jpg', title: 'Checked in person, in Nairobi', href: SPACES },
+      ],
+    ],
   ],
-  nav = LINKS.map((l) => `<a href="${l[0]}">${l[1]}</a>`).join('');
-bar.innerHTML = `<a href="#home" aria-label="Halisi Rent, home">${lockup('rent', 30)}</a><nav aria-label="Main">${nav}</nav><a class="btn s" href="#setup">Set up your building</a><button id="menuB" aria-haspopup="dialog">Menu</button>`;
-menu.innerHTML = `<header><a href="#home">${lockup('rent', 30)}</a><button class="link" id="menuX">Close</button></header><nav>${nav}</nav><a class="btn" href="#setup">Set up your building</a>`;
-const openMenu = (o) => {
-  menu.classList.toggle('open', o);
-  document.body.style.overflow = o ? 'hidden' : '';
-  $('main').inert = $('#foot').inert = o;
-  (o ? $('#menuX') : $('#menuB'))?.focus();
-};
+  small: [
+    ['Privacy', '#privacy'],
+    ['Made by Vora', VORA],
+  ],
+  contact: {
+    img: 'img/nairobi-m.jpg',
+    title: 'Talk to us',
+    text: 'Ask anything on WhatsApp',
+    href: `https://wa.me/${WHATSAPP}?text=${encodeURIComponent('Hello, I have a question about Halisi Rent.')}`,
+  },
+});
 const W = G.wordW;
 $('#foot').innerHTML =
-  `<div class="wrap go"><h2>Look at your building.</h2><div><a class="btn" href="#setup">Set it up</a><a class="btn q" href="#building">Try the sample</a></div></div>
-<div class="wrap cols"><div><p>Who has paid, who owes and which door is empty. For landlords who collect rent by <span class="nb">M-Pesa</span>.</p></div><div><h3>Rent</h3><a href="#home">How it works</a><a href="#building">Building</a><a href="#tenant">Tenant page</a></div><div><h3>Your data</h3><a href="#privacy">Privacy</a><button id="rst">Reset sample</button></div><div><h3>Halisi</h3><a href="${SPACES}">Halisi Spaces</a></div></div>
+  `<div class="wrap go"><h2>Rent day, without the notebook.</h2><div><a class="btn" href="#setup">Add your building</a><a class="btn q" href="#building">Try the sample</a></div></div>
+<div class="wrap pics"><a class="tile photo big1" href="#building"><img src="img/nairobi.jpg" srcset="img/nairobi-m.jpg 720w, img/nairobi.jpg 1400w" sizes="100vw" alt="Blocks of flats in Nairobi with the city behind them" loading="lazy"><b>Built for Nairobi landlords</b></a></div>
+<div class="wrap cols"><div><p>See who has paid, who owes and which door is empty. For anyone who collects rent by <span class="nb">M-Pesa</span>.</p><p class="say"><a href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${WHATSAPP}">Call</a></p></div><div><h3>Rent</h3><a href="#home">How it works</a><a href="#building">Your building</a><a href="#tenant">Tenant page</a></div><div><h3>Your data</h3><a href="#privacy">Privacy</a><button id="rst">Reset sample</button></div><div><h3>Halisi</h3><a href="${SPACES}">Halisi Spaces</a><a href="${SPACES}/#list">List a space</a></div></div>
 <svg id="giant" viewBox="0 -78 ${W + 86} 80" role="img" aria-label="Halisi"><path fill="#fff" transform="translate(86 0)" d="${G.word}"/><path fill="#fff" transform="translate(-3.8 -77.4) scale(1.27)" d="${G.posts}"/><path id="gb" fill="#e0603a" d="${G.beacon}" transform="translate(-3.8 -77.4) scale(1.27)"/></svg>
-<div class="wrap end"><a href="${VORA}" target="_blank" rel="noopener" id="vora">Halisi Rent is a Vora product</a><span>Early version. The sample names and amounts are made up.</span></div>`;
+<div class="wrap end"><a href="${VORA}" target="_blank" rel="noopener" id="vora">Halisi Rent is a Vora product</a><span>Early version. Sample tenants and amounts are made up. <a href="https://www.met.no/en" target="_blank" rel="noopener">Weather: MET Norway, CC BY 4.0</a>. Photo: Unsplash.</span></div>`;
 // routes
 const ROUTES = { setup: R.setup, building: R.app, tenant: R.tenant, privacy },
   NAMES = {
@@ -71,7 +108,7 @@ function show() {
   const back = route.pop,
     same = cur === h;
   route.pop = false;
-  if (menu.classList.contains('open')) openMenu(false);
+  if (isOpen()) openMenu(false, false);
   view.onclick = view.onchange = null;
   home.hidden = h !== 'home';
   if (h === 'home') {
@@ -79,10 +116,7 @@ function show() {
     document.title = 'Halisi Rent';
     if (!B) {
       B = 1;
-      const u = R.tally(),
-        say = (n) => ($('#tally').textContent = `${n} of ${u.full} tenants have paid`);
-      say(u.paid);
-      R.mount($('#hero-block'), { spin: true, pick: R.openDoor, month: true, onPaid: say });
+      R.hero();
     }
   } else {
     if (B) {
@@ -96,7 +130,7 @@ function show() {
     if (cur) view.focus({ preventScroll: true });
   }
   if (!same) scrollTo(0, back ? pos[h] || 0 : 0);
-  $$('#bar nav a').forEach((x) =>
+  $$('#menu nav a').forEach((x) =>
     x.toggleAttribute('aria-current', x.hash === '#' + h && x.host === location.host),
   );
   cur = h;
@@ -114,8 +148,6 @@ document.addEventListener('click', (e) => {
       route();
     } else setTimeout(() => (route.pop = false));
   }
-  if (e.target.id === 'menuB') openMenu(true);
-  if (e.target.id === 'menuX') openMenu(false);
   if (e.target.id === 'rst') {
     const b = e.target;
     if (!b.dataset.sure) {
@@ -132,16 +164,15 @@ document.addEventListener('click', (e) => {
     toast('The sample building is back.');
   }
 });
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && menu.classList.contains('open')) openMenu(false);
-});
 const cl = (v) => Math.min(1, Math.max(0, v));
 let ly = 0;
 function onScroll() {
   const y = scrollY,
     H = innerHeight;
-  bar.classList.toggle('solid', y > 60);
-  bar.classList.toggle('away', y > ly && y > 220 && !menu.classList.contains('open'));
+  const top = $('.hero');
+  // the header stands on the sky of the front page, and on white everywhere else
+  bar.classList.toggle('solid', home.hidden || y > top.offsetHeight - 70);
+  bar.classList.toggle('away', y > ly && y > 220 && !isOpen());
   ly = y;
   const f = $('#giant').getBoundingClientRect();
   if (f.top < H + 60) {

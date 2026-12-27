@@ -1,6 +1,7 @@
 // Local server. Sends the same security headers as vercel.json, so problems show up before a deploy.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { GET } from '../api/weather.js';
 import { extname, join, normalize } from 'node:path';
 
 const root = new URL('../public/', import.meta.url).pathname;
@@ -12,6 +13,7 @@ const types = {
   '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
 };
 const port = Number(process.env.PORT || 3000);
@@ -21,6 +23,12 @@ createServer(async (req, res) => {
   const file = normalize(join(root, path.endsWith('/') ? path + 'index.html' : path));
   for (const r of rules)
     if (new RegExp('^' + r.source + '$').test(path)) for (const h of r.headers) res.setHeader(h.key, h.value);
+  if (path === '/api/weather') {
+    const a = await GET(new Request(new URL(req.url, 'http://x')));
+    res.statusCode = a.status;
+    a.headers.forEach((v, k) => res.setHeader(k, v));
+    return res.end(await a.text());
+  }
   try {
     if (!file.startsWith(root)) throw 0;
     const body = await readFile(file);
