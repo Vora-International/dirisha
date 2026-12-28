@@ -1,33 +1,39 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Halisi Rent</title>
-<meta name="description" content="Know who has paid. Halisi Rent shows landlords their building as it stands today: who has paid, who owes and which door is empty.">
+<title>Halisi Rent | Know who has paid</title>
+<meta name="description" content="Rent collection for landlords in Kenya. See every door in your building: who has paid, who owes and which home is empty. Receipts, repairs and agreements in one place.">
 <meta property="og:title" content="Halisi Rent"><meta property="og:description" content="Know who has paid."><meta property="og:type" content="website"><meta property="og:image" content="https://halisi-rent.vercel.app/img/share.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/app-icon.png">
 <link rel="preload" href="fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/rent.css"></head>
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/rent.css"><link rel="stylesheet" href="css/site.css"></head>
 <body class="is-rent">
 <nav aria-label="Skip"><a class="skip" href="#building">Skip to the building</a></nav>
 <header id="bar"></header>
 <div id="menu" role="dialog" aria-modal="true" aria-label="Menu"></div>
 <main><span id="building"></span>
-<div id="home">
- <section class="hero" aria-label="Halisi Rent">
-  <div class="block" id="hero-block"></div>
-  <div class="wrap say"><h1>Know who has paid.</h1><p>Your building, as it stands right now. A white door has paid. A red door still owes.</p><div class="acts"><a class="btn m" href="#setup">Add your building</a><a class="btn w" href="#building">Try the sample</a></div></div>
-  <div class="kinds" role="group" aria-label="Kind of building"><button type="button" data-kind="flats" aria-pressed="true">Flats</button><button type="button" data-kind="row" aria-pressed="false">Single rooms</button><button type="button" data-kind="houses" aria-pressed="false">Bungalows</button></div>
-  <div id="card" hidden></div>
+<div id="home" hidden>
+ <section id="rise" aria-label="How it works">
+  <div class="stick">
+   <div id="site3d"></div>
+   <div class="pans">
+    <div class="pan on"><h1>Know who has paid.</h1><p>Every door in your building, on one screen.</p><div class="acts"><a class="btn m" href="#setup">Add your building</a><a class="btn w" href="#building">Try the sample</a></div></div>
+    <div class="pan"><h2>Add your building.</h2><p>Name it. Count the floors and the doors.</p></div>
+    <div class="pan"><h2>Add your tenants.</h2><p>A name, a door and the rent.</p></div>
+    <div class="pan"><h2>Record the rent.</h2><p>They pay your own paybill or till. You write it down once.</p></div>
+    <div class="pan"><h2>See every door.</h2><p id="tally"></p><ul class="key"><li class="paid">Paid</li><li class="part">Part paid</li><li class="owing">Owing</li><li class="empty">Empty</li></ul><div class="acts"><a class="btn m" href="#building">Open the sample</a></div></div>
+   </div>
+   <div class="lift" role="group" aria-label="Go to a step"><button type="button" aria-label="Start">G</button><button type="button" aria-label="Your building">1</button><button type="button" aria-label="Your tenants">2</button><button type="button" aria-label="The rent">3</button><button type="button" aria-label="Every door">4</button></div>
+  </div>
  </section>
- <div class="wrap">
- <div class="under"><p id="tally"></p><ul class="key"><li class="paid">Paid</li><li class="part">Part paid</li><li class="owing">Owing</li><li class="empty">Empty</li></ul></div>
- <div class="rl"><article><h2>The money goes to you</h2><p>Tenants pay your own paybill or till. You record it here and the door changes colour. We never hold your rent.</p></article><article><h2>Tenants install nothing</h2><p>They get one page with their balance, their receipts and a way to report a repair.</p><a class="link" href="#tenant">See the tenant page</a></article><article><h2>It looks like your building</h2><p>Your name on the wall. Your floors, tanks, borehole or solar. The light and rain outside follow the real day.</p><a class="link" href="#setup">Build yours</a></article></div>
- <div class="rend"><h2>Free for the first five landlords.</h2><p>We are testing with real buildings before we set a price. Tell us what works and what does not.</p><a class="btn m" href="#setup">Add your building</a></div>
- </div>
+ <section class="wrap paper-out"><div><h2>The receipt writes itself.</h2><p>Record a payment and it is on the tenant’s page, ready to download.</p><a class="link" href="#tenant">See what a tenant sees</a></div>
+  <div class="slot"><div id="slip"><div class="slip2"><div class="sl-top"><b>Kahawa Court</b><span>Receipt</span></div><p class="sl-amt">KSh 18,000</p><dl><div><dt>Door</dt><dd>A4</dd></div><div><dt>Received from</dt><dd>W.K.</dd></div><div><dt>Left to pay</dt><dd>Nothing</dd></div></dl><span class="sl-st" aria-hidden="true">Paid</span></div></div></div>
+ </section>
+ <section class="wrap keys" aria-label="Two sides"><a href="#building"><img src="img/key-a.webp" alt="A block of flats. White doors have paid, a red door still owes" width="1000" height="870" loading="lazy"><b>For landlords</b><span>Rent, repairs, agreements</span></a><a href="#tenant"><img src="img/key-b.webp" alt="The same flats at night with the lights on" width="1000" height="870" loading="lazy"><b>For tenants</b><span>Balance, receipts, one place to ask</span></a></section>
 </div>
 <div id="view" class="wrap" tabindex="-1" style="outline:0"></div>
 </main>
-<footer id="foot" class="on-dark"></footer>
+<footer id="foot"></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:20px">Halisi Rent needs JavaScript to open your building.</p></noscript>
 <script type="module" src="js/app.js"></script>

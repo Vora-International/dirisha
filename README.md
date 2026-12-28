@@ -21,15 +21,22 @@ There is no build step. What is in `public/` is what goes live. Every push to `m
 | --- | --- |
 | `public/js/config.js` | Links. Start here. |
 | `public/js/store.js` | All data, backup and restore, and the sample building (`seed`) |
-| `public/js/pages.js` | Setup, the landlord's four tabs, tenant page |
-| `public/js/block.js` | The 3D building. Every door is also a plain button. |
+| `public/js/front.js` | Front page, about, contact |
+| `public/js/site.js` | The 3D building site: cranes, load, scaffolding, people |
+| `public/js/pages.js` | Setup, the landlord's six tabs, tenant page |
+| `public/js/admin.js` | The admin portal (`/admin`), with sample landlords |
+| `public/js/desk.js`, `paper.js` | Sheets, signing, agreements, receipts and their PDFs |
+| `public/js/terms.js` | The tenancy terms. **A draft: an advocate must set the words.** |
+| `public/js/block.js` | The landlord's own 3D building. Every door is also a plain button. |
 | `public/js/app.js` | Menu, footer, page switching |
-| `public/css/` | `base` (shared), `rent` (pages) |
+| `public/css/` | `base` (shared), `rent` and `site` (pages) |
 | `tests/customer_test.py` | The customer test |
 
 ## Before real customers
 
 - [ ] Add a database and logins. Today data stays in the landlord's browser, with a backup file they can save and restore.
+- [ ] Close `/admin` behind a login. Today anyone with the address can open it. It holds only samples.
+- [ ] Have an advocate set the words in `terms.js`
 - [ ] Read M-Pesa payments automatically (Daraja)
 - [ ] Send SMS. Today messages open in WhatsApp.
 - [ ] Give each tenant a private link to their page

@@ -19,7 +19,8 @@ const types = {
 const port = Number(process.env.PORT || 3000);
 
 createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (/^\/(landlord|tenant|about|contact|admin)$/.test(path)) path = '/';
   const file = normalize(join(root, path.endsWith('/') ? path + 'index.html' : path));
   for (const r of rules)
     if (new RegExp('^' + r.source + '$').test(path)) for (const h of r.headers) res.setHeader(h.key, h.value);
