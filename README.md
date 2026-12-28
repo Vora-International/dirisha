@@ -21,7 +21,7 @@ There is no build step. What is in `public/` is what goes live. Every push to `m
 | --- | --- |
 | `public/js/config.js` | Links. Start here. |
 | `public/js/store.js` | All data, backup and restore, and the sample building (`seed`) |
-| `public/js/front.js` | Front page, about, contact |
+| `public/js/front.js` | Front page (one screen, one sentence, two choices), about, contact |
 | `public/js/site.js` | The 3D building site: cranes, load, scaffolding, people |
 | `public/js/pages.js` | Setup, the landlord's six tabs, tenant page |
 | `public/js/admin.js` | The admin portal (`/admin`), with sample landlords |

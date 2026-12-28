@@ -1,9 +1,8 @@
 // The front page, about and contact. The building goes up while the page is read.
-import { $, $$, calm, toast, wa } from './ui.js';
+import { $, calm, toast, wa } from './ui.js';
 import { WHATSAPP, VORA } from './config.js';
 import { site } from './site-load.js';
-const STAGE = [2.7, 3.35, 4.3, 5.15, 6],
-  // one house of samples: most have paid, a few have not
+const // one house of samples: most have paid, a few have not
   MIX = Array.from({ length: 20 }, (_, i) =>
     i === 7 ? 'owing' : i === 12 ? 'part' : i === 3 ? 'empty' : 'paid',
   );
@@ -18,64 +17,27 @@ export const leave = () => {
 const still = (n) =>
   `<picture><source media="(max-aspect-ratio: 9/10)" srcset="img/site-${n}-m.webp"><img src="img/site-${n}.webp" alt="" width="1600" height="1000" ${n ? 'loading="lazy"' : 'fetchpriority="high"'}></picture>`;
 export function home() {
-  const box = $('#site3d'),
-    rise = $('#rise'),
-    pans = $$('.pan', rise),
-    dots = $$('.lift button', rise),
-    tally = $('#tally');
-  let at = -1,
-    dead = false;
+  const box = $('#site3d');
+  let dead = false,
+    clock = 0;
   box.innerHTML = still(0);
-  const show = () => {
-    const r = rise.getBoundingClientRect(),
-      p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))),
-      q = p * 4,
-      i = Math.min(4, Math.round(q));
-    if (i !== at) {
-      at = i;
-      pans.forEach((e, k) => {
-        e.classList.toggle('on', k === i);
-        e.inert = k !== i;
-      });
-      dots.forEach((e, k) => e.setAttribute('aria-current', k === i ? 'step' : 'false'));
-      if (!S) box.innerHTML = still(i);
-    }
-    const k = Math.min(3, Math.floor(q));
-    S?.build(STAGE[k] + (STAGE[k + 1] - STAGE[k]) * (q - k));
-  };
-  dots.forEach(
-    (b, i) =>
-      (b.onclick = () =>
-        scrollTo({
-          top: rise.offsetTop + ((rise.offsetHeight - innerHeight) * i) / 4,
-          behavior: calm() ? 'auto' : 'smooth',
-        })),
-  );
-  addEventListener('scroll', show, { passive: true });
-  addEventListener('resize', show);
   off = () => {
     dead = true;
-    removeEventListener('scroll', show);
-    removeEventListener('resize', show);
+    clearInterval(clock);
     box.replaceChildren();
   };
-  show();
-  site(box, {
-    doors: MIX,
-    at: STAGE[0],
-    from: 1.25,
-    onDoors: (n, all) => (tally.textContent = all ? `${n} of 19 have paid` : 'The rent is coming in'),
-  }).then((x) => {
+  site(box, { doors: MIX, at: calm() ? 6 : 2.7, from: 1.25 }).then((x) => {
     if (dead) return x?.dispose();
     S = x;
-    show();
+    if (!S || calm()) return;
+    // the work goes on by itself, and in half a minute the doors are in
+    let to = 2.7;
+    clock = setInterval(() => {
+      if (document.hidden || scrollY > innerHeight) return;
+      S.build((to = Math.min(6, to + 0.024)));
+      if (to >= 6) clearInterval(clock);
+    }, 200);
   });
-  // the receipt comes out of the slot, then the stamp lands
-  const slip = $('#slip'),
-    io = new IntersectionObserver((e) => e[0].isIntersecting && (slip.classList.add('in'), io.disconnect()), {
-      threshold: 0.45,
-    });
-  io.observe(slip.parentElement);
 }
 // ---- about: what works is built, what is coming is still behind scaffolding
 const DONE = [

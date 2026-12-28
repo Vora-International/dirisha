@@ -7,7 +7,7 @@ U = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:3000/'
 SIZES = [('small phone', 320, 568), ('phone', 360, 640), ('phone', 360, 740), ('phone', 393, 852), ('big phone', 430, 932), ('phone sideways', 667, 375),
          ('phone sideways', 844, 390), ('small tablet', 600, 960), ('tablet', 768, 1024), ('tablet', 820, 1180), ('tablet sideways', 1024, 768),
          ('tablet sideways', 1180, 820), ('laptop', 1366, 768), ('desktop', 1920, 1080), ('wide screen', 2560, 1440), ('phone showing the computer version', 980, 1850)]
-PAGES = ['home', 'home*1', 'home*2', 'home*3', 'home*4', 'home*end', 'building', 'building*units', 'building*money', 'building*repairs', 'building*papers', 'building*messages', 'building+receipt', 'building+write', 'building+edit',
+PAGES = ['home', 'home*1', 'home*end', 'building', 'building*units', 'building*money', 'building*repairs', 'building*papers', 'building*messages', 'building+receipt', 'building+write', 'building+edit',
          'tenant', 'tenant+told', 'setup', 'about', 'contact', 'admin', 'admin*lords', 'admin*help', 'admin*terms', 'admin+lord', 'privacy', 'nope']
 OPEN = {'receipt': ("[data-t=money]", "[data-rc]"), 'write': ("[data-t=papers]", "#npf .btn"), 'edit': ("[data-t=units]", ".door.owing", "[data-ed]"), 'told': ("[data-told]",), 'lord': ("[data-lord]",)}
 LOOK = r"""()=>{const o=[],W=innerWidth,vis=e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width&&r.height&&s.visibility!=='hidden'&&!e.closest('[hidden],#menu:not(.open),#toast,.vh,.skip,svg')&&!(document.querySelector('dialog[open]')&&!e.closest('dialog'))},n=e=>e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(e.className&&e.className.split?'.'+e.className.split(' ')[0]:'')+' "'+(e.innerText||'').trim().slice(0,24).replace(/\\n/g,' ')+'"';
@@ -33,7 +33,7 @@ with sync_playwright() as p:
             page, _, tab = q.partition('*'); page, _, box = page.partition('+')
             g.goto('about:blank'); g.goto(U + '#' + page); g.evaluate('document.fonts.ready.then(() => 1)'); g.wait_for_timeout(300)
             if page == 'home' and tab:
-                g.evaluate("scrollTo(0,document.body.scrollHeight)" if tab == 'end' else f"scrollTo(0,(rise.offsetHeight-innerHeight)*{tab}/4)"); g.wait_for_timeout(300)
+                g.evaluate("scrollTo(0,document.body.scrollHeight)" if tab == 'end' else f"scrollTo(0,rise.offsetHeight*{tab})"); g.wait_for_timeout(300)
             elif tab:
                 g.click(f'.tabs :is([data-t={tab}], [data-go={tab}])')
             if box == 'told':

@@ -84,17 +84,19 @@ export function letters(host) {
   const frame = (now) => {
     if (!vis || !l) return;
     if (!host.isConnected) return;
-    const dt = Math.min(0.032, last ? (now - last) / 1000 : 0.016);
+    const dt = Math.min(0.25, last ? (now - last) / 1000 : 0.016),
+      // small steps, however slow the screen is
+      n = Math.ceil(dt / 0.006);
     last = now;
-    for (let k = 0; k < 4; k++) {
-      const h = dt / 4,
+    for (let k = 0; k < n; k++) {
+      const h = dt / n,
         d = l.m - x,
         want = st === 'go' ? Math.sign(d) * Math.min(620, Math.sqrt(2 * 900 * Math.abs(d))) : 0,
         ax = Math.max(-1500, Math.min(1500, (want - vx) / 0.03));
       vx += ax * h;
       x += vx * h;
       // a pendulum on a moving trolley
-      w += (-(1500 / len) * Math.sin(a) - (ax / len) * Math.cos(a) * 0.55 - 2.6 * w) * h;
+      w += (-(1500 / len) * Math.sin(a) - (ax / len) * Math.cos(a) * 0.2 - 2.6 * w) * h;
       a += w * h;
       if (st === 'go' && Math.abs(d) < 0.6 && Math.abs(vx) < 14) {
         vx = 0;

@@ -254,19 +254,37 @@ h1 {
   padding-inline: 12px;
 }
 
-/* the site: it stays in place while the page is read, and the building goes up */
+/* the building site, one screen */
 #rise {
   position: relative;
-  height: 480svh;
-  background: linear-gradient(#c9ddec, #eef1f1 420px, #fff 900px);
-}
-.stick {
-  position: sticky;
-  top: 0;
   height: 100svh;
   min-height: 420px;
   overflow: hidden;
   background: linear-gradient(#cfe1ee, #eef2f3 48%, #fff 92%);
+}
+#say {
+  max-width: 21ch;
+  margin: 0 auto;
+  padding-block: clamp(90px, 13vw, 200px);
+  font-size: clamp(34px, 5vw, 76px);
+  font-weight: 600;
+  letter-spacing: -0.05em;
+  line-height: 1.12;
+  text-align: center;
+}
+.dr {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.84em;
+  margin: 0 0.1em;
+  border-radius: 0.05em 0.05em 0 0;
+  vertical-align: -0.1em;
+  background: #fff url(../img/tex/door-m.webp) 50%/100% 100%;
+  background-blend-mode: multiply;
+  box-shadow: 0 0 0 0.05em #8d8177;
+}
+.dr.owing {
+  background-color: #cb2a39;
 }
 #site3d,
 #ab3d {
@@ -303,57 +321,24 @@ h1 {
   object-fit: cover;
   object-position: 50% 70%;
 }
-.pans {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
 .pan {
   position: absolute;
   left: var(--g);
   top: clamp(110px, 19vh, 210px);
   width: min(620px, 44vw);
-  opacity: 0;
-  translate: 0 34px;
-  visibility: hidden;
-  transition:
-    opacity 0.3s,
-    translate 0.3s,
-    visibility 0.3s;
+  pointer-events: none;
 }
-.pan.on {
-  opacity: 1;
-  translate: 0;
-  visibility: visible;
-  transition:
-    opacity 0.5s 0.18s,
-    translate 0.8s 0.18s var(--ease),
-    visibility 0s;
-}
-.pan > .acts,
-.pan.on .btn {
+.pan .btn {
   pointer-events: auto;
 }
 .pan h1 {
   font-size: min(8.2vw, 17svh, 138px);
-}
-.pan h2 {
-  max-width: 8ch;
-  font-size: min(6.4vw, 14svh, 104px);
-  letter-spacing: -0.055em;
 }
 .pan p {
   max-width: 26ch;
   margin: 22px 0 28px;
   font-size: clamp(19px, 1.5vw, 24px);
   line-height: 1.4;
-}
-.pan #tally {
-  margin-bottom: 14px;
-  font-weight: 600;
-}
-.pan .key {
-  margin-bottom: 26px;
 }
 .acts {
   display: flex;
@@ -371,73 +356,7 @@ h1 {
 .key li::before {
   border-radius: 3px;
 }
-/* a lift for the steps */
-.lift {
-  position: absolute;
-  right: var(--g);
-  bottom: 26px;
-  display: flex;
-  padding: 5px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.86);
-}
-.lift button {
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  font-weight: 600;
-  transition: background 0.25s;
-}
-.lift [aria-current='step'] {
-  background: var(--mur);
-  color: #fff;
-}
-
-/* the receipt comes out of a slot, then the stamp lands */
-.paper-out {
-  display: grid;
-  grid-template-columns: 1fr minmax(0, 480px);
-  align-items: center;
-  gap: 40px clamp(40px, 9vw, 160px);
-  padding-block: clamp(90px, 13vw, 200px);
-}
-.paper-out h2 {
-  max-width: 9ch;
-}
-.paper-out p {
-  max-width: 34ch;
-}
-.paper-out > div > p {
-  margin: 22px 0 14px;
-  font-size: 20px;
-}
-.slot {
-  position: relative;
-  padding-top: 16px;
-  overflow: hidden;
-  padding-inline: 14px;
-  margin-inline: -14px;
-  padding-bottom: 40px;
-}
-.slot::before {
-  content: '';
-  position: absolute;
-  z-index: 2;
-  inset: 0 0 auto;
-  height: 16px;
-  border-radius: 10px;
-  background: linear-gradient(#3a3640, #17151b);
-}
-#slip {
-  translate: 0 -103%;
-}
-#slip.in {
-  translate: 0;
-  transition: translate 1.5s cubic-bezier(0.3, 0, 0.35, 1);
-}
+/* a receipt */
 .slip2 {
   --h: 11px;
   position: relative;
@@ -458,7 +377,6 @@ h1 {
 .sl-top span {
   color: var(--mute);
 }
-.paper-out .sl-amt,
 .sl-amt {
   margin: 26px 0 18px;
   font-size: clamp(38px, 5vw, 58px);
@@ -497,26 +415,6 @@ h1 {
   mask: url(../img/tex/streaks.webp) 0 0/140px;
   mask-mode: luminance;
   opacity: 0.92;
-}
-#slip .sl-st {
-  scale: 2.6;
-  opacity: 0;
-}
-#slip.in .sl-st {
-  scale: 1;
-  opacity: 0.92;
-  transition:
-    scale 0.22s 1.72s cubic-bezier(0.6, 0, 1, 0.5),
-    opacity 0.08s 1.72s;
-}
-#slip.in .slip2 {
-  animation: thud 0.28s 1.93s;
-}
-@keyframes thud {
-  40% {
-    translate: 0 4px;
-    rotate: 0.35deg;
-  }
 }
 .deal .slip2 {
   margin: 34px 0 0;
@@ -626,10 +524,6 @@ h1 {
 .set path {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-}
-.set path,
-.load path {
-  filter: drop-shadow(0 1.5px 1.2px rgba(70, 40, 20, 0.34));
 }
 .gr {
   stroke: #b5562f;
@@ -1839,14 +1733,10 @@ i.rp {
   #menuB {
     display: block;
   }
-  .paper-out,
   .f-top,
   .floors,
   .ct {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .slot {
-    max-width: 520px;
   }
   #foot nav {
     justify-content: start;
@@ -1870,16 +1760,8 @@ i.rp {
   .pan h1 {
     font-size: min(14.6vw, 10svh);
   }
-  .pan h2 {
-    font-size: min(12vw, 8.4svh);
-  }
   .pan p {
     margin: 14px 0 20px;
-  }
-  .lift {
-    right: 50%;
-    bottom: 16px;
-    translate: 50% 0;
   }
   .ab-s {
     height: 68svh;
@@ -2050,9 +1932,6 @@ i.rp {
   .tabs button {
     letter-spacing: -0.05em;
   }
-  .lift button {
-    width: 42px;
-  }
   .two:has(> div > select, > div > [type='date']) {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2061,30 +1940,18 @@ i.rp {
   .pan {
     top: 78px;
   }
-  .pan h1,
-  .pan h2 {
+  .pan h1 {
     font-size: 46px;
   }
   .pan p {
     margin: 10px 0 14px;
     font-size: 17px;
   }
-  .lift {
-    bottom: 10px;
-  }
   .ru {
     grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr);
   }
   .ab-s {
     height: 88svh;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #slip,
-  #slip .sl-st {
-    translate: none;
-    scale: 1;
-    opacity: 1;
   }
 }
 @media print {
