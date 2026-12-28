@@ -1,76 +1,181 @@
-// The front page, about and contact. The building goes up while the page is read.
-import { $, calm, toast, wa } from './ui.js';
+// The front page, about and contact.
+// The front page is the product: a month of rent. Drag the days and the doors fill.
+import { $, $$, calm, toast, wa } from './ui.js';
+import { units, ksh, monthNow, monthName, owed, status, iso } from './store.js';
+import { tile, legend, count, full, WORD } from './tiles.js';
+import { receipt } from './paper.js';
+import { signer } from './desk.js';
 import { WHATSAPP, VORA } from './config.js';
-import { site } from './site-load.js';
-const // one house of samples: most have paid, a few have not
-  MIX = Array.from({ length: 20 }, (_, i) =>
-    i === 7 ? 'owing' : i === 12 ? 'part' : i === 3 ? 'empty' : 'paid',
-  );
-let S = null,
-  off = null;
-export const leave = () => {
-  off?.();
-  off = null;
-  S?.dispose?.();
-  S = null;
-};
-const still = (n) =>
-  `<picture><source media="(max-aspect-ratio: 9/10)" srcset="img/site-${n}-m.webp"><img src="img/site-${n}.webp" alt="" width="1600" height="1000" ${n ? 'loading="lazy"' : 'fetchpriority="high"'}></picture>`;
-export function home() {
-  const box = $('#site3d');
-  let dead = false,
-    clock = 0;
-  box.innerHTML = still(0);
-  off = () => {
-    dead = true;
-    clearInterval(clock);
-    box.replaceChildren();
+const DUE = 5,
+  // the day each door pays. The order is spread over the building, like a real month
+  DAYS = {
+    A1: 1,
+    C2: 1,
+    B7: 2,
+    A4: 2,
+    C8: 2,
+    B1: 3,
+    A7: 3,
+    C5: 3,
+    B4: 4,
+    A2: 4,
+    C1: 4,
+    B8: 5,
+    A5: 5,
+    C3: 5,
+    B2: 6,
+    A8: 8,
+    C6: 9,
+    B6: 12,
+    A3: 15,
+    B5: 6,
   };
-  site(box, { doors: MIX, at: calm() ? 6 : 2.7, from: 1.25 }).then((x) => {
-    if (dead) return x?.dispose();
-    S = x;
-    if (!S || calm()) return;
-    // the work goes on by itself, and in half a minute the doors are in
-    let to = 2.7;
-    clock = setInterval(() => {
-      if (document.hidden || scrollY > innerHeight) return;
-      S.build((to = Math.min(6, to + 0.024)));
-      if (to >= 6) clearInterval(clock);
-    }, 200);
-  });
+let stop = null;
+export const leave = () => {
+  stop?.();
+  stop = null;
+};
+const plain = (n) => Math.round(n).toLocaleString('en-KE');
+export function home() {
+  const m = monthNow(),
+    end = new Date(+m.slice(0, 4), +m.slice(5), 0).getDate(),
+    base = units(3, 8),
+    billed = base.reduce((a, u) => a + (u.tenant ? u.rent : 0), 0),
+    mine = {}, // doors the visitor pressed
+    box = $('#month'),
+    day = $('#day'),
+    say = $('#dayname'),
+    got = $('#sofar');
+  let raf = 0,
+    now = 1;
+  const at = (u, d) => {
+    if (!u.tenant) return { ...u };
+    const full_ = u.id === 'B5' ? 8000 : u.rent;
+    return { ...u, paid: mine[u.id] ?? (DAYS[u.id] && d >= DAYS[u.id] ? full_ : 0) };
+  };
+  $('#grid').innerHTML = `<div class="grid" style="--per:8">${[2, 1, 0]
+    .map(
+      (f) =>
+        `<div class="fl">${base.map((u, i) => (Math.floor(i / 8) === f ? tile(at(u, 1), i, u.tenant ? 'wait' : 'empty', 0) : '')).join('')}</div>`,
+    )
+    .join('')}</div>`;
+  $('#legend').innerHTML = legend();
+  day.max = end;
+  const els = $$('#grid .t').sort((a, b) => a.dataset.u - b.dataset.u);
+  const show = (d) => {
+    now = d;
+    let sum = 0;
+    base.forEach((u, i) => {
+      const x = at(u, d),
+        s = x.tenant && owed(x) && !x.paid && d <= DUE ? 'wait' : status(x);
+      sum += x.paid;
+      els[i].className = 't ' + s;
+      els[i].style.setProperty('--f', full(x));
+      els[i].setAttribute('aria-label', `${x.id}, ${x.tenant || 'empty'}${x.tenant ? ', ' + WORD[s] : ''}`);
+    });
+    day.value = d;
+    day.style.setProperty('--p', (d - 1) / (end - 1));
+    say.textContent = `${d} ${monthName(m)}`;
+    day.setAttribute('aria-valuetext', `${say.textContent}, ${ksh(sum)} collected`);
+    count(got, sum, plain, calm());
+  };
+  $('#ofall').textContent = `of ${ksh(billed)}`;
+  const halt = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  day.oninput = () => {
+    halt();
+    show(+day.value);
+  };
+  // press a door: it pays, press again and it does not
+  $('#grid').onclick = (e) => {
+    const b = e.target.closest('.t');
+    if (!b) return;
+    const u = base[b.dataset.u];
+    if (!u.tenant) return toast(`${u.id} is empty. In your building, a tap adds a tenant.`);
+    if (raf) {
+      halt();
+      show(end);
+    }
+    const x = at(u, now);
+    mine[u.id] = owed(x) ? u.rent : 0;
+    show(now);
+  };
+  if (calm()) show(end);
+  else {
+    show(1);
+    // the month plays once, when it can be seen
+    const io = new IntersectionObserver(
+      (e) => {
+        if (!e[0].isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now() + 500;
+        const go = (t) => {
+          const p = Math.max(0, Math.min(1, (t - t0) / 4200)),
+            d = 1 + Math.round((end - 1) * (1 - (1 - p) ** 1.7));
+          if (d !== now) show(d);
+          raf = p < 1 ? requestAnimationFrame(go) : 0;
+        };
+        raf = requestAnimationFrame(go);
+      },
+      { threshold: 0.2 },
+    );
+    io.observe(box);
+    stop = () => {
+      halt();
+      io.disconnect();
+    };
+  }
+  // write it down, get the receipt
+  let n = 22;
+  $('#try').onsubmit = (e) => {
+    e.preventDefault();
+    const a = Number($('#ta').value.replace(/[^\d]/g, '')) || 0,
+      er = $('#t-err');
+    er.hidden = a > 0 && a <= 18000;
+    er.textContent = a > 18000 ? 'This rent is 18,000. Try that or less.' : 'Please type an amount.';
+    if (!er.hidden) return $('#ta').focus();
+    const o = $('#out');
+    o.innerHTML = receipt({
+      id: 'R' + String(n++).padStart(4, '0'),
+      unit: 'A6',
+      who: 'D.M.',
+      amt: a,
+      at: iso(),
+      how: $('#try [name=th]:checked').value,
+      ref: '',
+      left: 18000 - a,
+    });
+    o.classList.remove('in');
+    void o.offsetWidth;
+    o.classList.add('in');
+  };
+  // sign on the line
+  const pad = signer($('#signit'));
+  $('#signit .link').onclick = () => pad.acts.clear();
+  // a repair moves on
+  const W = ['Reported by the tenant', 'Being fixed', 'Fixed. The tenant sees it too.'];
+  let k = 0;
+  $('#fixit').onclick = () => {
+    k = (k + 1) % 3;
+    $('#fixit').dataset.k = k;
+    $('#fixit .now').textContent = W[k];
+  };
 }
-// ---- about: what works is built, what is coming is still behind scaffolding
-const DONE = [
-    ['Every door in one view', 'White has paid. Red still owes.'],
-    ['Receipts', 'Written when you record a payment.'],
-    ['Repairs', 'From a tenant’s message to fixed.'],
-    ['Agreements', 'Read, signed and kept in one place.'],
-  ],
-  NEXT = [
-    ['Sign in from any phone', 'One building, the same on every device.'],
-    ['M-Pesa and SMS', 'Payments and reminders that move by themselves.'],
-  ];
 export function about(v) {
-  v.innerHTML = `<div class="ab"><h1>Built while you watch.</h1><p class="lead">Halisi Rent replaces the rent notebook. We are building it in Nairobi, one floor at a time.</p></div>
-<figure class="ab-s"><div id="ab3d"></div><div class="dial"><span>Ground</span><label class="vh" for="up">How far the building is</label><input type="range" id="up" min="0" max="100" value="45"><span>Finished</span></div></figure>
-<section class="floors" aria-label="What is ready and what is coming"><div class="tower">${NEXT.map(([t, d]) => `<div class="fl2 soon"><div><h3>${t}</h3><p>${d}</p></div><b>Being built</b></div>`).join('')}${DONE.map(([t, d]) => `<div class="fl2"><div><h3>${t}</h3><p>${d}</p></div><b>Ready</b></div>`).join('')}</div>
-<div class="say2"><h2>Three things we keep simple.</h2><dl><div><dt>Your money is yours.</dt><dd>Tenants pay your own paybill, till or bank. We never touch it.</dd></div><div><dt>Tenants install nothing.</dt><dd>They open one page.</dd></div><div><dt>Halisi means genuine.</dt><dd>So we show what works today, and say what does not yet.</dd></div></dl><p><a class="btn m" href="#building">Try the sample</a><a class="btn q" href="#contact">Talk to us</a></p></div></section>`;
-  const up = $('#up'),
-    val = () => 0.02 + (+up.value / 100) * 6;
-  const box = $('#ab3d');
-  box.innerHTML = still(1);
-  up.oninput = () => (S ? S.build(val()) : (box.innerHTML = still(Math.round(up.value / 25))));
-  let dead = false;
-  off = () => (dead = true);
-  site(box, { doors: MIX, at: val(), from: 0.02, small: true }).then((x) => {
-    if (dead) return x?.dispose();
-    S = x;
-  });
+  const list = [
+    ['Every door on one page', 'Black has paid. Orange still owes. You know in one look.'],
+    ['Payments and receipts', 'Record it once. The receipt and the balance do themselves.'],
+    ['Reminders', 'WhatsApp opens with the name, the amount and the door filled in.'],
+    ['Agreements', 'Written, signed on the phone and kept for both of you.'],
+    ['Repairs', 'From the tenant’s message to fixed, in plain sight.'],
+    ['Your records', 'Every payment opens in Excel. Back up your building any time.'],
+  ];
+  v.innerHTML = `<div class="about"><h1>Halisi means genuine.</h1><p class="lead">Halisi Rent is the app that runs your building. Your tenants keep paying to your own paybill, till or bank. You stop chasing, and start knowing.</p><section class="ab-p"><h2>What it does</h2><ul>${list.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('')}</ul></section><p class="ab-go"><a class="btn m" href="#building">Try the sample</a><a class="btn q" href="#contact">Talk to us</a></p></div>`;
 }
-// ---- contact: a card on a crane hook. Push it, and it swings like a real one
 export function contact(v) {
-  v.innerHTML = `<div class="ct"><div><h1>Talk to us.</h1><p class="lead">Ask anything. A person in Nairobi answers.</p><form id="cf" class="fields" novalidate><div class="two"><div><label for="c-n">Your name</label><input id="c-n" autocomplete="name" maxlength="60"></div><div><label for="c-d">How many doors</label><input id="c-d" inputmode="numeric" maxlength="4"></div></div><div><label for="c-m">Message</label><textarea id="c-m" rows="4" maxlength="500"></textarea></div><p id="c-err" role="alert" hidden></p><button class="btn m">Open in WhatsApp</button></form></div>
-<div class="hook" aria-label="Phone and WhatsApp"><svg id="rope" aria-hidden="true"><path/></svg><div class="card2" id="card2"><h2>0789 979 124</h2><a class="btn m" href="tel:+${WHATSAPP}">Call</a><a class="btn q" href="${wa('Hello, I have a question about Halisi Rent.')}" target="_blank" rel="noopener">WhatsApp</a><p>Nairobi, Kenya<br><a href="${VORA}" target="_blank" rel="noopener">Made by Vora</a></p></div></div></div>`;
+  v.innerHTML = `<div class="contact"><div><h1>Talk to us.</h1><p class="lead">Ask anything. A person in Nairobi answers.</p><p class="tel"><a href="tel:+${WHATSAPP}">0789 979 124</a></p><p><a class="link" href="${wa('Hello, I have a question about Halisi Rent.')}" target="_blank" rel="noopener">WhatsApp</a></p><p class="mute">Nairobi, Kenya. <a href="${VORA}" target="_blank" rel="noopener">Made by Vora</a></p></div><form id="cf" class="fields" novalidate><div><label for="c-n">Your name</label><input id="c-n" autocomplete="name" maxlength="60"></div><div><label for="c-d">How many doors, if you know</label><input id="c-d" inputmode="numeric" maxlength="4"></div><div><label for="c-m">Message</label><textarea id="c-m" rows="5" maxlength="500"></textarea></div><p id="c-err" role="alert" hidden></p><button class="btn m">Open in WhatsApp</button></form></div>`;
   $('#cf').onsubmit = (e) => {
     e.preventDefault();
     const n = $('#c-n').value.trim(),
@@ -84,56 +189,4 @@ export function contact(v) {
     open(wa(`Hello, this is ${n}.${d ? ` I have ${d} doors.` : ''}\n${m}`), '_blank', 'noopener');
     toast('WhatsApp has your message. Press send there.');
   };
-  const card = $('#card2'),
-    box = card.parentElement,
-    line = $('#rope path');
-  let a = calm() ? 0 : 0.2,
-    w = 0,
-    raf = 0,
-    last = 0,
-    grab = null;
-  const L = () => card.offsetTop + 30,
-    draw = () => {
-      const l = L(),
-        cx = box.clientWidth / 2,
-        x = cx + Math.sin(a) * l,
-        y = Math.cos(a) * l;
-      card.style.transform = `translateX(${(Math.sin(a) * l).toFixed(2)}px) translateY(${(y - l).toFixed(2)}px) rotate(${-a.toFixed(4)}rad)`;
-      line.setAttribute('d', `M${cx} 0L${x} ${y - 30}`);
-    },
-    tick = (now) => {
-      if (!card.isConnected) return;
-      const dt = Math.min(0.032, last ? (now - last) / 1000 : 0.016);
-      last = now;
-      for (let k = 0; k < 4; k++) {
-        const h = dt / 4;
-        if (grab != null) {
-          w += ((grab - a) * 90 - w * 14) * h;
-        } else w += (-(1900 / L()) * Math.sin(a) - 0.42 * w) * h;
-        a += w * h;
-      }
-      draw();
-      if (grab != null || Math.abs(a) > 0.0006 || Math.abs(w) > 0.002) raf = requestAnimationFrame(tick);
-      else raf = last = 0;
-    },
-    go = () => raf || (raf = requestAnimationFrame(tick));
-  draw();
-  if (calm()) return;
-  go();
-  const to = (e) => {
-    const r = box.getBoundingClientRect();
-    grab = Math.max(-0.5, Math.min(0.5, Math.atan2(e.clientX - r.left - r.width / 2 - grabX, L())));
-  };
-  let grabX = 0;
-  card.onpointerdown = (e) => {
-    if (e.target.closest('a')) return;
-    const r = box.getBoundingClientRect();
-    grabX = e.clientX - r.left - r.width / 2 - Math.sin(a) * L();
-    card.setPointerCapture(e.pointerId);
-    to(e);
-    go();
-  };
-  card.onpointermove = (e) => grab != null && to(e);
-  card.onpointerup = card.onpointercancel = () => (grab = null);
-  off = () => cancelAnimationFrame(raf);
 }

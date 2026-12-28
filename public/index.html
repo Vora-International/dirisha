@@ -6,21 +6,31 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/app-icon.png">
 <link rel="preload" href="fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/rent.css"><link rel="stylesheet" href="css/site.css"></head>
-<body class="is-rent">
+<link rel="stylesheet" href="css/rent.css"></head>
+<body>
 <nav aria-label="Skip"><a class="skip" href="#building">Skip to the building</a></nav>
 <header id="bar"></header>
 <div id="menu" role="dialog" aria-modal="true" aria-label="Menu"></div>
 <main><span id="building"></span>
 <div id="home" hidden>
- <section id="rise" aria-label="Halisi Rent">
-  <div id="site3d"></div>
-  <div class="pan"><h1>Know who has paid.</h1><p>Every door in your building, on one screen.</p><div class="acts"><a class="btn m" href="#setup">Add your building</a><a class="btn w" href="#building">Try the sample</a></div></div>
+ <section class="hero">
+  <h1>Know who has paid.</h1>
+  <div id="month">
+   <div class="h-go"><p>Rent, receipts, repairs and agreements for your building, in one simple app.</p><div class="go2"><a class="btn m" href="#setup">Add your building</a><a class="btn q" href="#building">Try the sample</a></div></div>
+   <div class="h-sum"><p class="big"><small>KSh</small> <span id="sofar">0</span></p><p class="mute" id="ofall"></p></div>
+   <div class="h-day"><label for="day"><b id="dayname"></b><span>Drag the month. Tap a door.</span></label><input type="range" id="day" min="1" max="31" value="1"></div>
+   <div id="grid"></div><div id="legend"></div>
+  </div>
  </section>
- <section class="wrap"><p id="say">Write down the rent and the door turns <i class="dr" role="img" aria-label="a white door"></i> white. A <i class="dr owing" role="img" aria-label="a red door"></i> red door still owes.</p></section>
- <section class="wrap keys" aria-label="Two sides"><a href="#building"><img src="img/key-a.webp" alt="A block of flats. White doors have paid, a red door still owes" width="1000" height="870" loading="lazy"><b>For landlords</b><span>Rent, repairs, agreements</span></a><a href="#tenant"><img src="img/key-b.webp" alt="The same flats at night with the lights on" width="1000" height="870" loading="lazy"><b>For tenants</b><span>Balance, receipts, one place to ask</span></a></section>
+ <section class="feat"><div><h2>Write it once.</h2><p>Record a payment. The door turns black, the balance updates and the receipt is ready.</p></div>
+  <div class="live"><form id="try" novalidate><label for="ta">A6, D.M. paid, KSh</label><input id="ta" inputmode="numeric" value="18,000" maxlength="7"><div class="seg" role="radiogroup" aria-label="Paid by"><label><input type="radio" name="th" value="M-Pesa" checked><span>M-Pesa</span></label><label><input type="radio" name="th" value="Bank"><span>Bank</span></label><label><input type="radio" name="th" value="Cash"><span>Cash</span></label></div><p id="t-err" role="alert" hidden></p><button class="btn m">Save the payment</button></form><div id="out" aria-live="polite"></div></div></section>
+ <section class="feat"><div><h2>Sign it here.</h2><p>Write the agreement in a minute. Your tenant reads it and signs with a finger. Both keep the copy.</p></div>
+  <div class="live" id="signit"><div class="pad"><canvas aria-label="Try signing here" tabindex="0"></canvas><span class="ph3">Try it. Sign here.</span><label class="up" hidden><input type="file" id="s-up" tabindex="-1"></label><button type="button" class="link" hidden>Clear</button></div></div></section>
+ <section class="feat"><div><h2>See it fixed.</h2><p>Your tenant reports a leak. You move it along, and nobody has to ask twice.</p></div>
+  <button type="button" class="live" id="fixit" data-k="0"><b>A4</b><span class="what">Kitchen tap leaks</span><span class="track"><i></i><i></i><i></i></span><span class="now" aria-live="polite">Reported by the tenant</span></button></section>
+ <section class="ten-say"><h2>Your tenants get their own page.</h2><p>What they owe, how to pay, every receipt. It opens on any phone, with nothing to install.</p><a class="btn q" href="#tenant">See what a tenant sees</a></section>
 </div>
-<div id="view" class="wrap" tabindex="-1" style="outline:0"></div>
+<div id="view" tabindex="-1"></div>
 </main>
 <footer id="foot"></footer>
 <div id="toast" role="status" aria-live="polite"></div>

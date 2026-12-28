@@ -14,12 +14,20 @@ export const A = {
   messages: 'M4 5h16v11H9l-5 4z',
   people:
     'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.500 2.500-6 6-6s6 2.500 6 6M16 11a3 3 0 1 0-1-5.800M17 14.200c2.400.5 4 2.700 4 5.800',
+  settings:
+    'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
+  rent: 'M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z',
+  chat: 'M4 5h16v11H9l-5 4z',
+  back: 'm15 5-7 7 7 7',
   go: 'm9 5 7 7-7 7',
   x: 'M6 6l12 12M18 6 6 18',
   up: 'M12 16V5M7.500 9.500 12 5l4.500 4.500M5 19h14',
   lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
   copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
 };
+// the frame of every portal: tabs at the side, or under the thumb on a phone
+export const shell = ({ name, title, note, tabs, tab, body, tools = '' }) =>
+  `<nav class="tabs" aria-label="${esc(name)}">${tabs.map(([k, n, d, dot]) => `<button type="button" data-t="${k}" ${k === tab ? 'aria-current="page"' : ''}>${I(d)}<span>${n}</span>${dot ? '<em aria-label="Something new"></em>' : ''}</button>`).join('')}</nav><div class="page"><header class="top"><div><h1>${title}</h1>${note ? `<p class="mute">${note}</p>` : ''}</div>${tools}</header>${body}</div>`;
 // a sheet: slides up on a phone, sits in the middle on a computer
 export function sheet(html, acts = {}, cls = '') {
   const from = document.activeElement,

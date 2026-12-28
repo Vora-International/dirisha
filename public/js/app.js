@@ -2,9 +2,10 @@ import { reset } from './store.js';
 import { $, $$, stacked, toast, wa } from './ui.js';
 import { VORA, SPACES, WHATSAPP } from './config.js';
 import { nav } from './nav.js';
-import { letters } from './letters.js';
-import * as R from './pages.js';
 import * as F from './front.js';
+import { app } from './landlord.js';
+import { tenant } from './tenant.js';
+import { setup } from './setup.js';
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches,
   home = $('#home'),
   view = $('#view'),
@@ -22,22 +23,14 @@ const { open: openMenu, isOpen } = nav({
     ['Contact', '#contact'],
   ],
   action: ['Add your building', '#setup'],
-  tiles: [
-    ['For landlords', 'Rent, repairs, agreements', '#building', 'img/key-a-m.webp'],
-    ['For tenants', 'Balance and receipts', '#tenant', 'img/key-b-m.webp'],
-  ],
 });
 $('#foot').innerHTML =
-  `<div class="wrap f-top"><div class="f-go"><h2>Rent day, without the notebook.</h2><a class="btn m" href="#setup">Add your building</a></div>
-<nav aria-label="Footer"><div><a href="#building">Landlords</a><a href="#tenant">Tenants</a><a href="#about">About</a><a href="#contact">Contact</a></div><div><a href="${SPACES}">Halisi Spaces</a><a href="#privacy">Privacy</a><a href="${talk}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${WHATSAPP}">0789 979 124</a></div></nav></div>
-<div class="wrap" id="word"></div>
-<div class="wrap end"><a href="${VORA}" target="_blank" rel="noopener" id="vora">Made by Vora</a><button id="rst">Reset sample</button><small>Early version. Sample tenants and amounts are made up. <a href="https://www.met.no/en" target="_blank" rel="noopener">Weather: MET Norway, CC BY 4.0</a></small></div>`;
-letters($('#word'));
+  `<div class="f-in"><h2>Rent day, without the notebook.</h2><a class="btn w" href="#setup">Add your building</a><nav aria-label="Footer"><a href="#building">Landlords</a><a href="#tenant">Tenants</a><a href="#about">About</a><a href="#contact">Contact</a><a href="${SPACES}">Halisi Spaces</a><a href="#privacy">Privacy</a><a href="${talk}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${WHATSAPP}">0789 979 124</a></nav><div class="f-end"><a href="#home" aria-label="Halisi Rent, home">${stacked(38)}</a><a href="${VORA}" target="_blank" rel="noopener" id="vora">Made by Vora</a><small>Names and amounts shown are samples.</small></div></div>`;
 // routes
 const ROUTES = {
-    setup: R.setup,
-    building: R.app,
-    tenant: R.tenant,
+    setup,
+    building: app,
+    tenant,
     about: F.about,
     contact: F.contact,
     admin: (v) => import('./admin.js').then((m) => location.hash === '#admin' && m.admin(v)),
@@ -63,7 +56,7 @@ const ROUTES = {
 if (PLAIN[location.pathname])
   history.replaceState(null, '', '/' + location.search + (location.hash || '#' + PLAIN[location.pathname]));
 function privacy(v) {
-  v.innerHTML = `<div class="narrow"><h1>Privacy</h1><div class="fields"><p>Everything you type stays in this browser, on this device. We cannot see your tenants or your money.</p><p>That also means we cannot get it back for you. If you clear this browser or lose the phone, it is gone. Back up from your building page.</p><p>A message leaves your phone only when you press send in WhatsApp.</p><button class="btn m" id="wipe" style="justify-self:start">Delete my data</button><p class="mute">A full policy comes with accounts and online saving.</p></div></div>`;
+  v.innerHTML = `<div class="about"><h1>Privacy.</h1><div class="prose"><p>Everything you type stays in this browser, on this device. We cannot see your tenants or your money.</p><p>That also means we cannot get it back for you. If you clear this browser or lose the phone, it is gone. Keep a backup. It is in Settings, on your building page.</p><p>A message leaves your phone only when you press send in WhatsApp.</p><button class="btn m" id="wipe">Delete my data</button><p class="mute">A full policy comes with accounts and online saving.</p></div></div>`;
   const b = $('#wipe');
   b.onclick = () => {
     if (!b.dataset.sure) {
@@ -105,7 +98,7 @@ function show() {
   } else {
     if (ROUTES[h]) ROUTES[h](view);
     else
-      view.innerHTML = `<div class="empty"><h1>That page is not here</h1><p>The link may be old or mistyped.</p><a class="btn" href="#home">Go to the start</a></div>`;
+      view.innerHTML = `<div class="empty"><h1>That page is not here.</h1><p>The link may be old or mistyped.</p><a class="btn" href="#home">Go to the start</a></div>`;
     document.title = (NAMES[h] || 'Not found') + ' | Halisi Rent';
     if (cur) view.focus({ preventScroll: true });
   }
@@ -129,21 +122,6 @@ document.addEventListener('click', (e) => {
       route();
     } else setTimeout(() => (route.pop = false));
   }
-  if (e.target.id === 'rst') {
-    const b = e.target;
-    if (!b.dataset.sure) {
-      b.dataset.sure = 1;
-      b.textContent = 'Press again to clear your building';
-      setTimeout(() => {
-        delete b.dataset.sure;
-        b.textContent = 'Reset sample';
-      }, 4000);
-      return;
-    }
-    reset();
-    route();
-    toast('The sample building is back.');
-  }
 });
 let ly = 0;
 function onScroll() {
@@ -154,18 +132,6 @@ function onScroll() {
 }
 addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', onScroll);
-// 3D only where the device can take it. Every door is also a plain button.
-const slow = navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType || ''),
-  gl = () => {
-    try {
-      const x = document.createElement('canvas').getContext('webgl2');
-      x?.getExtension('WEBGL_lose_context')?.loseContext();
-      return !!x;
-    } catch {
-      return false;
-    }
-  };
-if (slow || !gl()) document.documentElement.classList.add('nogl');
 route();
 // works offline after the first visit
 if ('serviceWorker' in navigator && self === top) navigator.serviceWorker.register('sw.js').catch(() => {});

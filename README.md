@@ -9,7 +9,7 @@ Know who has paid. A landlord sees the building as it stands today: who has paid
 ```
 npm start            # http://localhost:3000, with the same security headers as the live site
 npm test             # a real browser clicks through everything (needs Python and Playwright)
-npm run test:devices  # every page on 15 screen sizes, from a small phone to a wide screen
+npm run test:devices  # every page on 16 screen sizes, from a small phone to a wide screen
 npm run format       # tidy the code
 ```
 
@@ -21,19 +21,21 @@ There is no build step. What is in `public/` is what goes live. Every push to `m
 | --- | --- |
 | `public/js/config.js` | Links. Start here. |
 | `public/js/store.js` | All data, backup and restore, and the sample building (`seed`) |
-| `public/js/front.js` | Front page (one screen, one sentence, two choices), about, contact |
-| `public/js/site.js` | The 3D building site: cranes, load, scaffolding, people |
-| `public/js/pages.js` | Setup, the landlord's six tabs, tenant page |
+| `public/js/front.js` | Front page (a month of rent you can drag), about, contact |
+| `public/js/tiles.js` | The doors. Black has paid, orange owes, white is not due yet, open is empty |
+| `public/js/landlord.js`, `tenant.js`, `setup.js` | The landlord's five tabs, the tenant's page, adding a building |
+| `public/js/agree.js` | Writing, signing and changing an agreement |
 | `public/js/admin.js` | The admin portal (`/admin`), with sample landlords |
 | `public/js/desk.js`, `paper.js` | Sheets, signing, agreements, receipts and their PDFs |
 | `public/js/terms.js` | The tenancy terms. **A draft: an advocate must set the words.** |
-| `public/js/block.js` | The landlord's own 3D building. Every door is also a plain button. |
 | `public/js/app.js` | Menu, footer, page switching |
-| `public/css/` | `base` (shared), `rent` and `site` (pages) |
+| `public/css/rent.css` | All styles |
+| `public/img/door-*.webp` | The four doors. One generated picture, repainted |
 | `tests/customer_test.py` | The customer test |
 
 ## Before real customers
 
+- [ ] Before `main`: the page says tenants get their own page and both sides keep a copy. That needs the database first.
 - [ ] Add a database and logins. Today data stays in the landlord's browser, with a backup file they can save and restore.
 - [ ] Close `/admin` behind a login. Today anyone with the address can open it. It holds only samples.
 - [ ] Have an advocate set the words in `terms.js`
@@ -44,5 +46,5 @@ There is no build step. What is in `public/` is what goes live. Every push to `m
 
 ## Credits
 
-Schibsted Grotesk and Geist Mono (SIL Open Font License), three.js (MIT).
+Schibsted Grotesk (SIL Open Font License). The door and the empty room are generated pictures.
 The Halisi name, logo and code belong to Vora. All rights reserved.
