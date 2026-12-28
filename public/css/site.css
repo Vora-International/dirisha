@@ -997,6 +997,12 @@ h1 {
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.12);
 }
+.rows > button > span {
+  flex: 1;
+}
+.rows > button > b {
+  flex: none;
+}
 .rows > button {
   min-height: 52px;
   align-items: center;
@@ -2027,7 +2033,23 @@ i.rp {
     padding-inline: 8px;
   }
 }
+@media (min-width: 621px) and (max-width: 760px) {
+  .tabs svg {
+    display: none;
+  }
+  .tabs button {
+    padding-inline: 15px;
+  }
+}
 @media (max-width: 370px) {
+  .tabs {
+    left: 4px;
+    right: 4px;
+    padding: 4px;
+  }
+  .tabs button {
+    letter-spacing: -0.05em;
+  }
   .lift button {
     width: 42px;
   }

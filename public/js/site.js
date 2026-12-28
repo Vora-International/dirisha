@@ -1107,7 +1107,7 @@ diffuseColor.rgb*=1.-.24*smoothstep(.42,.1,rut)*step(-6.,vG.y);`,
         tall = w / h < 0.9;
       r.setSize(w, h, false);
       cam.aspect = w / h;
-      const need = tall ? 27 : Math.max(small ? 38 : 50, 29.5 * (w / h)), // metres across the picture
+      const need = tall ? Math.max(27, 47 * (w / h)) : Math.max(small ? 38 : 50, 29.5 * (w / h)), // metres across the picture
         dist = need / 2 / Math.tan((cam.fov * Math.PI) / 360) / Math.max(cam.aspect, tall ? 0 : 1.25);
       cam.position.set(0, 9 + dist * 0.17, dist);
       cam.lookAt(0, tall ? 10.8 : 10.6, 0);
