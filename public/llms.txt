@@ -1,0 +1,7 @@
+# Dirisha
+
+> Rent software for landlords in Kenya, made by Vora International in Nairobi. Opening soon with a few landlords.
+
+- [Questions](https://dirisha.vorainternational.com/questions)
+- [About](https://dirisha.vorainternational.com/about)
+- [Early access](https://dirisha.vorainternational.com/contact)

@@ -1,41 +1,21 @@
-# Halisi Rent
+# Dirisha
 
-Know who has paid. A landlord sees the building as it stands today: who has paid, who owes and which door is empty.
+Website for Dirisha, rent software for landlords in Kenya. Made by Vora.
 
-**Live:** https://halisi-rent.vercel.app · Made by [Vora](https://vorainternational.com)
+- `public` is the finished site. Vercel serves this folder as it is.
+- `source` holds the words, styles and pictures the site is built from.
+- `brand` holds the logo, colours, font, pictures and the brand guide.
 
-## Run it
+## Change something
 
-```
-npm start            # http://localhost:3000, with the same security headers as the live site
-npm test             # a real browser clicks through everything (needs Python and Playwright)
-npm run test:devices  # every page on 15 screen sizes, from a small phone to a wide screen
-npm run format       # tidy the code
-```
+1. Words and pages: `source/web/gen.py`. Look: `source/web/src/site.css`. Behaviour: `source/web/src/site.js`.
+2. Build: `cd source/web && python3 gen.py`. The result is in `source/web/site`.
+3. Look at it: `python3 serve.py site 4100`, then open http://127.0.0.1:4100.
+4. Check it: `python3 test.py`.
+5. Copy `source/web/site` into `public`, without its `vercel.json`. The rules Vercel uses are in the `vercel.json` at the top.
 
-There is no build step. What is in `public/` is what goes live. Every push to `main` deploys.
+## Payment logos
 
-## Where things are
+Put the official files from each company in `source/web/src/pay` as `mpesa.svg`, `airtel-money.svg`, `card.svg` and `bank.svg`. The build uses a file when it is there and the plain name when it is not.
 
-| File | What it does |
-| --- | --- |
-| `public/js/config.js` | Links. Start here. |
-| `public/js/store.js` | All data, backup and restore, and the sample building (`seed`) |
-| `public/js/pages.js` | Setup, the landlord's four tabs, tenant page |
-| `public/js/block.js` | The 3D building. Every door is also a plain button. |
-| `public/js/app.js` | Menu, footer, page switching |
-| `public/css/` | `base` (shared), `rent` (pages) |
-| `tests/customer_test.py` | The customer test |
-
-## Before real customers
-
-- [ ] Add a database and logins. Today data stays in the landlord's browser, with a backup file they can save and restore.
-- [ ] Read M-Pesa payments automatically (Daraja)
-- [ ] Send SMS. Today messages open in WhatsApp.
-- [ ] Give each tenant a private link to their page
-- [ ] Privacy policy, and registration with the Data Commissioner
-
-## Credits
-
-Schibsted Grotesk and Geist Mono (SIL Open Font License), three.js (MIT).
-The Halisi name, logo and code belong to Vora. All rights reserved.
+The site before this one (Halisi Rent) is on the branch `halisi-rent-old`.

@@ -1,0 +1,14 @@
+DIRISHA
+
+Open "Dirisha brand guide.pdf" first.
+
+logo, icons    SVG for signs and print, PNG for documents
+colours        eight colours, with screen and print values
+font           Instrument Sans, free, licence inside
+photo          pictures made with AI, business use allowed. Say so when you use them
+social         profile picture, posts, cover, share picture
+print          paybill sign, A3. Put your real paybill number in before printing
+motion         the window lights up, silent
+
+Search the name at KIPI before you register or print.
+Made by Vora

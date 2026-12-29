@@ -1,0 +1,125 @@
+import sys,re,os,urllib.parse,json
+from playwright.sync_api import sync_playwright
+U='http://127.0.0.1:4100'; ok=bad=0
+def T(n,c,x=''):
+    global ok,bad
+    if c: ok+=1
+    else: bad+=1; print('FAIL',n,x)
+PG=['/','/about','/questions','/contact','/privacy','/terms','/refunds','/cookies','/tenant-information','/no-such-page']
+SZ=[(320,568),(360,740),(390,844),(430,932),(768,1024),(844,390),(1024,768),(1280,720),(1440,900),(1920,950),(2560,1300)]
+OVER="""()=>{const o=[],W=document.documentElement.clientWidth;if(document.documentElement.scrollWidth>W)o.push('page wider '+document.documentElement.scrollWidth);
+for(const e of document.querySelectorAll('h1,h2,h3,p,a,button,summary,dt,dd,li,label,input,output,b,strong,span')){const s=getComputedStyle(e);if(s.visibility=='hidden'||e.closest('.ck,.sheet,.big,[hidden],.skip,[aria-hidden],#lost')||!e.offsetWidth)continue;const r=e.getBoundingClientRect();if(r.right>W+1||r.left<-1)o.push(e.tagName+' out '+(e.textContent||'').slice(0,30));if(e.scrollWidth>e.clientWidth+2&&s.display!='inline'&&e.clientWidth&&!e.matches('.win,.links a,input'))o.push(e.tagName+' cut '+(e.textContent||'').slice(0,30))}
+const c=document.querySelector('.lead'),st=document.querySelector('.stage');if(c&&c.getBoundingClientRect().top<st.getBoundingClientRect().top+70)o.push('card over bar');
+return [...new Set(o)].slice(0,6)}"""
+def run(name,B,full):
+    for w,h in (SZ if full else [(390,844),(1440,900)]):
+        c=B.new_context(viewport=dict(width=w,height=h)); c.add_init_script("try{localStorage.setItem('dirisha-cookies','need')}catch{}")
+        g=c.new_page(); er=[]; g.on('pageerror',lambda e:er.append(str(e))); g.on('console',lambda m:er.append(m.text) if m.type=='error' and '404' not in m.text else 0)
+        for u in PG:
+            r=g.goto(U+u); g.wait_for_timeout(250)
+            T(f'{name} {w} {u} status',r.status==(404 if 'such' in u else 200)); o=g.evaluate(OVER); T(f'{name} {w}x{h} {u} fits',not o,o)
+            T(f'{name} {w} {u} one h1',g.locator('h1').count()==1)
+        T(f'{name} {w} no errors',not er,er[:3]); c.close()
+with sync_playwright() as p:
+    C=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+    run('chrome',C,True)
+    for n in('firefox','webkit'):
+        try: B=getattr(p,n).launch()
+        except Exception as e: print('no',n,str(e)[:80]); continue
+        run(n,B,False); g=B.new_page(viewport=dict(width=1280,height=800)); g.goto(U+'/'); g.locator('#january').scroll_into_view_if_needed(); g.wait_for_timeout(3000); T(n+' windows',g.locator('.win.on').count()==12,g.locator('.win.on').count()); g.locator('.links a').nth(1).click(); g.wait_for_url('**/about'); T(n+' moves',True); B.close()
+    c=C.new_context(viewport=dict(width=1280,height=860)); g=c.new_page(); ext=set(); links=set()
+    # links, words, search data
+    for u in PG:
+        g.goto(U+u)
+        for h in g.evaluate("[...document.querySelectorAll('a[href]')].map(a=>a.getAttribute('href'))"):
+            if h.startswith('/'): links.add(h)
+            elif h.startswith('#'): T(u+h,g.locator(h).count()==1)
+            else: ext.add(h.split('?')[0])
+        for i in g.evaluate("[...document.images].filter(i=>!i.matches('.noon')).map(i=>[i.src,i.alt,i.getAttribute('width'),!!i.closest('[aria-hidden=true],.sheet a')])"): T(u+' alt',(len(i[1])>10 or (i[3] and i[1]=='')) and i[2],i)
+        d=g.evaluate("[document.title,document.querySelector('meta[name=description]').content]"); T(u+' title',10<len(d[0])<70 and 15<len(d[1])<170,d)
+        for t in g.evaluate("[...document.querySelectorAll('script[type=\"application/ld+json\"]')].map(s=>s.textContent)"): json.loads(t)
+        body=g.evaluate('document.body.innerText'); T(u+' words',not re.search(r'lorem|undefined|NaN|\{|TODO|—',body),re.findall(r'.{20}(?:lorem|undefined|NaN|\{|—).{10}',body)[:2])
+    for h in links: r=g.request.get(U+h.split('#')[0]); T('link '+h,r.status==200)
+    # cookie box
+    c2=C.new_context(viewport=dict(width=1280,height=860)); q=c2.new_page(); q.goto(U+'/'); q.wait_for_timeout(2700); T('cookie box shows',q.locator('.ck').is_visible())
+    q.get_by_role('button',name='Only needed').click(); q.wait_for_timeout(900); T('cookie box closes',not q.locator('.ck').is_visible()); T('choice kept',q.evaluate("localStorage.getItem('dirisha-cookies')")=='need')
+    q.goto(U+'/cookies'); q.wait_for_timeout(2300); T('stays closed',not q.locator('.ck').is_visible()); T('page says it','only what is needed' in q.locator('[data-ck-now]').inner_text())
+    q.locator('main [data-ck]').click(); q.wait_for_timeout(200); q.get_by_role('button',name='Allow counting').click(); q.wait_for_timeout(100); T('choice changed','allowed' in q.locator('[data-ck-now]').inner_text()); T('no cookies set',c2.cookies()==[]); c2.close()
+    # building
+    g.goto(U+'/'); g.locator('#house').scroll_into_view_if_needed(); g.wait_for_timeout(4600); T('12 lit',g.locator('.win.on').count()==12)
+    for i in range(15):
+        b=g.locator('.win').nth(i); b.click(); lab=b.get_attribute('aria-label'); T('home '+lab,lab.split(',')[0]==g.locator('#s-home').inner_text())
+        was='on' in b.get_attribute('class').split(); g.locator('#s-go').click(); now='on' in b.get_attribute('class').split(); T('toggle '+lab,was!=now); T('count',g.locator('#n').inner_text()==f"{g.locator('.win.on').count()} of 15")
+        st=g.locator('#s-state').inner_text(); T('state',('Paid' in st)==now); g.locator('#s-go').click()
+    T('back to 12',g.locator('#n').inner_text()=='12 of 15' and '229,500' in g.locator('#sum').inner_text())
+    # what comes next: one row open at a time, each with its own picture of the screen
+    for i in range(4):
+        d=g.locator('.folds details').nth(i); d.scroll_into_view_if_needed()
+        if d.get_attribute('open') is None: d.locator('summary').click()
+        g.wait_for_timeout(900); T(f'row {i} opens alone',g.locator('.folds details[open]').count()==1 and d.locator('.pane').is_visible() and d.locator('.pane').bounding_box()['height']>200)
+    # the night opens wide and is fully open when it is on screen
+    g.evaluate("scrollTo(0,document.querySelector('.night').offsetTop-innerHeight*.9)"); g.wait_for_timeout(200); v1=g.evaluate("getComputedStyle(document.querySelector('.night')).clipPath"); g.evaluate("scrollTo(0,document.querySelector('.night').offsetTop)"); g.wait_for_timeout(200); v2=g.evaluate("getComputedStyle(document.querySelector('.night')).clipPath"); T('night starts small',float(re.findall(r'([\d.]+)%',v1)[0])>10,v1); T('night fully open',all(float(x)==0 for x in re.findall(r'([\d.]+)%',v2)),v2)
+    # page not found game
+    g.goto(U+'/no-such-page'); g.wait_for_timeout(400); T('one lit at the start',g.locator('#lost-n').inner_text().startswith('1 of '))
+    for w,h in((390,844),(360,640),(768,1024),(844,390),(1280,720),(1440,900),(2560,1300)):
+        z=C.new_page(viewport=dict(width=w,height=h)); z.add_init_script("localStorage.setItem('dirisha-cookies','need')"); z.goto(U+'/no-such-page'); z.wait_for_timeout(400); L=z.locator('#lost .win:not([disabled])'); k=L.count(); T(f'404 game has homes {w}x{h}',k>=3,k)
+        for i in range(k):
+            if L.nth(i).get_attribute('aria-pressed')=='false':
+                try: L.nth(i).click(timeout=1500)
+                except Exception as e: T(f'404 window can be tapped {w}x{h} {i}',False,str(e)[:300])
+        T(f'404 morning comes {w}x{h}',z.locator('.lost.dawn').count()==1 and 'Good morning' in z.locator('#lost-n').inner_text(),z.locator('#lost-n').inner_text()); L.first.click(); T('404 goes back',z.locator('.lost.dawn').count()==0); z.close()
+    g.goto(U+'/')
+    # tax
+    for v,a,b in((153000,'11,475','141,525'),(24000,'288,000',''),(25000,'1,875','23,125'),(1250000,'93,750','1,156,250'),(1251000,'15 million','')):
+        g.locator('#rent').evaluate(f"(e)=>{{e.value={v};e.dispatchEvent(new Event('input',{{bubbles:true}}))}}"); s=g.locator('.res').inner_text(); T(f'tax {v}',a in s and b in s,s)
+    # the amount can be typed, the slider follows, and the other way
+    A=g.locator('#amt'); A.click(); g.keyboard.type('87650'); T('typed amount gets its comma',A.input_value()=='87,650',A.input_value()); s=g.locator('.res').inner_text(); T('typed tax',('6,574' in s) and '81,076' in s,s); T('slider follows',g.locator('#rent').input_value()=='88000',g.locator('#rent').input_value())
+    g.keyboard.press('Home'); g.keyboard.type('1'); T('typing in front keeps place',A.input_value()=='187,650' and g.evaluate("document.activeElement.selectionStart")==1,A.input_value()); A.fill('abc12x'); T('letters dropped',A.input_value()=='12'); A.fill(''); T('empty asks','Type the rent' in g.locator('.res').inner_text()); A.fill('9999999999'); T('huge is safe','15 million' in g.locator('.res').inner_text())
+    g.locator('#rent').evaluate("e=>{e.value=300000;e.dispatchEvent(new Event('input',{bubbles:true}))}"); T('slider writes the amount',A.input_value()=='300,000'); A.click(); g.keyboard.press('ArrowUp'); T('arrow up',A.input_value()=='300,500')
+    seen_={}
+    for u in PG[:4]:
+        g.goto(U+u)
+        for i in g.evaluate("[...document.querySelectorAll('main img')].map(i=>i.src.split('/').pop())"): seen_.setdefault(i,set()).add(u)
+    T('pictures do not repeat between pages',all(len(v)==1 or k=='dusk.webp' for k,v in seen_.items()),{k:v for k,v in seen_.items() if len(v)>1}); T('blog is gone',g.request.get(U+'/blog').status==404)
+    # questions, contact
+    g.goto(U+'/questions')
+    for i in range(g.locator('details').count()): g.locator('summary').nth(i).click(); T('question opens',g.locator('details p').nth(i).is_visible())
+    g.goto(U+'/contact'); go=g.get_by_role('button',name='Open WhatsApp')
+    err=lambda k:g.locator('#e-'+k).inner_text()
+    go.click(); T('asks all four',all(err(k) for k in('name','where','homes','yes'))); T('goes to first gap',g.evaluate('document.activeElement.id')=='name'); T('marked for readers',g.locator('#name').get_attribute('aria-invalid')=='true')
+    g.fill('#name','Test <b>Name'); T('note clears while typing',err('name')==''); go.click(); T('asks area','area' in err('where') and g.evaluate('document.activeElement.id')=='where'); g.fill('#where','Rongai')
+    for v in('0','-4','2.5','90000'): g.fill('#homes',v); go.click(); T('refuses homes '+v,'whole number' in err('homes'))
+    g.fill('#homes','12'); before=g.locator('#send').get_attribute('href'); go.click(); T('waits for the tick',bool(err('yes')) and g.locator('#send').get_attribute('href')==before); g.locator('label[for=yes]').click(); T('tick clears note',err('yes')=='' and g.locator('#yes').is_checked())
+    c.route('https://**',lambda r:r.abort())
+    with c.expect_page() as n: go.click()
+    h=urllib.parse.unquote(g.locator('#send').get_attribute('href')); T('message','Test <b>Name' in h and 'Rongai' in h and '12 homes' in h and '254789979124' in h,h)
+    # words by where the visitor came from
+    for q,w in(('receipts','A receipt for every rent paid.'),('caretakers','Know which homes have paid.'),('constructor','Know who has paid the rent.'),('<b>x','Know who has paid the rent.')): g.goto(U+'/?for='+urllib.parse.quote(q)); T('front words '+q,g.locator('h1').inner_text().replace('\n',' ')==w)
+    # next page is fetched early, pictures have a colour before they arrive, letters do not jump
+    g.goto(U+'/')
+    with g.expect_request(lambda r:r.url.endswith('/about')) as rq: g.locator('.links a').nth(1).hover()
+    T('next page fetched early',rq.value.response() is not None and rq.value.response().status==200)
+    for u in('/','/about','/contact'): g.goto(U+u); v=g.evaluate("[...document.images].filter(i=>!i.matches('.block')&&getComputedStyle(i).backgroundImage=='none'&&getComputedStyle(i).backgroundColor=='rgba(0, 0, 0, 0)').map(i=>i.src)"); T('picture colours '+u,not v,v)
+    for w in(390,1440):
+        z=C.new_page(viewport=dict(width=w,height=844)); z.add_init_script("window.cls=0;new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)cls+=e.value})).observe({type:'layout-shift',buffered:true})")
+        import time as tm
+        def slow(r): tm.sleep(.7); r.continue_()
+        z.route('**/instrument.woff2',slow); 
+        for u in('/','/about','/questions','/contact','/refunds','/tenant-information'): z.goto(U+u); z.wait_for_timeout(1500); v=z.evaluate('cls'); T(f'no jump with late letters {w} {u}',v<.02,v)
+        z.close()
+    # bar: small on scroll, menu on phones, keyboard
+    g.goto(U+'/'); a=g.locator('.nav').bounding_box()['width']; g.mouse.wheel(0,600); g.wait_for_timeout(1000); T('bar closes in',g.locator('.nav').bounding_box()['width']<a-200)
+    g.keyboard.press('Home'); g.wait_for_timeout(300); g.goto(U+'/about'); g.keyboard.press('Tab'); T('skip link',g.evaluate("document.activeElement.className")=='skip')
+    m=C.new_page(viewport=dict(width=390,height=844)); m.goto(U+'/'); m.locator('.menu').click(); m.wait_for_timeout(700); T('menu open',m.locator('.sheet a').first.is_visible() and m.locator('.menu').get_attribute('aria-expanded')=='true'); m.keyboard.press('Escape'); m.wait_for_timeout(700); T('menu shut',not m.locator('.sheet a').first.is_visible()); m.locator('.menu').click(); m.wait_for_timeout(600); m.locator('.sheet a',has_text='Questions').click(); m.wait_for_url('**/questions'); T('menu link',True)
+    small=m.evaluate("[...document.querySelectorAll('button,.btn,.win')].filter(e=>e.offsetWidth&&(e.offsetHeight<40||e.offsetWidth<34)).map(e=>e.className+e.offsetWidth+'x'+e.offsetHeight)"); T('finger size',not small,small)
+    # moving pages really uses the window opening
+    g.goto(U+'/'); g.evaluate("addEventListener('pageswap',e=>sessionStorage.vt=!!e.viewTransition)"); g.locator('.links a').nth(1).click(); g.wait_for_url('**/about'); T('page transition runs',g.evaluate('sessionStorage.vt')=='true'); 
+    for u in('/questions','/about'): g.goto(U+u); v=g.evaluate("[...document.querySelectorAll('*')].map(e=>getComputedStyle(e).viewTransitionName).filter(x=>x!='none')"); T('one name each '+u,len(v)==len(set(v)),v)
+    # no script, calm motion, reading aids
+    n=C.new_context(java_script_enabled=False).new_page(); n.goto(U+'/'); T('without script',n.locator('h1').is_visible() and n.locator('.slip').is_visible())
+    ax=open('/tmp/ft/node_modules/axe-core/axe.min.js').read()
+    for u in PG:
+        for w in(390,1280):
+            z=C.new_context(viewport=dict(width=w,height=844),reduced_motion='reduce',bypass_csp=True).new_page(); z.goto(U+u); z.wait_for_timeout(500); z.evaluate(ax); r=z.evaluate("axe.run(document,{resultTypes:['violations']}).then(r=>r.violations.map(v=>v.id+' '+v.nodes.length+' '+v.nodes[0].target+' '+(v.nodes[0].any[0]?.message||'').slice(0,110)))"); T(f'reading aids {u} {w}',not r,r); z.context.close()
+    for f in('sitemap.xml','robots.txt','llms.txt','og.png','icon.svg','icon-512.png','site.webmanifest'): T(f,g.request.get(U+'/'+f).status==200)
+print(ok,'passed',bad,'failed'); print('outside links:',sorted(ext))

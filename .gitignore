@@ -1,4 +1,4 @@
 node_modules
+__pycache__
 .vercel
 .DS_Store
-__pycache__

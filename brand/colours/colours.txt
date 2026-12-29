@@ -1,0 +1,10 @@
+Ink    #111111   RGB 17 17 17     CMYK 0 0 0 93      Words, buttons, the logo
+White  #FFFFFF   RGB 255 255 255  CMYK 0 0 0 0       The page. Most of what you see
+Lamp   #FFC533   RGB 255 197 51   CMYK 0 23 80 0     Light in a window, and the round part of a button
+Sky    #BCDCE5   RGB 188 220 229  CMYK 18 4 0 10     Behind cards and small objects
+Night  #101A30   RGB 16 26 48     CMYK 67 46 0 81    Evening sections, with white words
+Grey   #5F6871   RGB 95 104 113   CMYK 16 8 0 56     Second-best words
+Soft   #87919B   RGB 135 145 155  CMYK 13 6 0 39     The quiet half of a large headline
+Line   #E3E7EA   RGB 227 231 234  CMYK 3 1 0 8       Thin lines
+
+CMYK values are worked out from the screen colours. Ask the printer for a test print before a large run.
