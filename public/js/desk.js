@@ -1,23 +1,10 @@
 // What the portals share: icons, sheets that slide up, reading and signing a paper.
-import { $, $$, esc, toast } from './ui.js';
+import { $, $$, esc, toast, logo } from './ui.js';
 import { state, change, iso } from './store.js';
 import { page, pdf, codeOf, give, nice, receipt, receiptPdf } from './paper.js';
 export const I = (d) =>
   `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const A = {
-  home: 'M4 11.5 12 5l8 6.500V20h-5.500v-5h-5v5H4z',
-  units: 'M7 20V4h10v16M4 20h16M14 12.500v.01',
-  money: 'M4 7h16v11H4zM12 15a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
-  repairs:
-    'M14.500 6.500a4 4 0 0 1 5-3l-2.500 2.500.8 2.200 2.200.8 2.500-2.500M14.500 6.500 5 16a2.100 2.100 0 0 0 3 3l9.500-9.500',
-  papers: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
-  messages: 'M4 5h16v11H9l-5 4z',
-  people:
-    'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.500 2.500-6 6-6s6 2.500 6 6M16 11a3 3 0 1 0-1-5.800M17 14.200c2.400.5 4 2.700 4 5.800',
-  settings:
-    'M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5zM9 19.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
-  rent: 'M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z',
-  chat: 'M4 5h16v11H9l-5 4z',
   back: 'm15 5-7 7 7 7',
   go: 'm9 5 7 7-7 7',
   x: 'M6 6l12 12M18 6 6 18',
@@ -25,9 +12,11 @@ export const A = {
   lock: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
   copy: 'M9 9h11v11H9zM15 9V4H4v11h5',
 };
-// the frame of every portal: tabs at the side, or under the thumb on a phone
-export const shell = ({ name, title, note, tabs, tab, body, tools = '' }) =>
-  `<nav class="tabs" aria-label="${esc(name)}">${tabs.map(([k, n, d, dot]) => `<button type="button" data-t="${k}" ${k === tab ? 'aria-current="page"' : ''}>${I(d)}<span>${n}</span>${dot ? '<em aria-label="Something new"></em>' : ''}</button>`).join('')}</nav><div class="page"><header class="top"><div><h1>${title}</h1>${note ? `<p class="mute">${note}</p>` : ''}</div>${tools}</header>${body}</div>`;
+// every portal puts its few tabs in the header, where the site has its menu
+export const shell = ({ tabs, tab }) => {
+  $('#bar').innerHTML =
+    `<a href="#home" aria-label="Halisi Rent, home">${logo}</a><nav class="tabs" aria-label="App">${tabs.map(([k, n, dot]) => `<button type="button" data-t="${k}" ${k === tab ? 'aria-current="page"' : ''}>${n}${dot ? '<em aria-label="Something new"></em>' : ''}</button>`).join('')}</nav>`;
+};
 // a sheet: slides up on a phone, sits in the middle on a computer
 export function sheet(html, acts = {}, cls = '') {
   const from = document.activeElement,
@@ -51,7 +40,7 @@ export function sheet(html, acts = {}, cls = '') {
 }
 export const showReceipt = (p) =>
   sheet(
-    `<h2 id="dh" class="vh">Receipt ${esc(p.id || '')}</h2>${receipt(p)}<div class="acts"><button type="button" class="btn m" data-act="pdf" data-stay>Download the PDF</button><button type="button" class="btn q" data-act="say" data-stay>Send on WhatsApp</button></div>`,
+    `<h2 id="dh" class="vh">Receipt ${esc(p.id || '')}</h2>${receipt(p)}<div class="acts"><button type="button" class="btn" data-act="pdf" data-stay>Download the PDF</button><button type="button" class="btn q" data-act="say" data-stay>Send on WhatsApp</button></div>`,
     {
       pdf: () => give(receiptPdf(p), `Receipt ${p.id} ${p.unit}.pdf`),
       say() {
@@ -72,7 +61,7 @@ export const phone = (v) => {
 };
 // ---- the box to sign in: draw with a finger, or upload a picture
 export const signBox = (name, label, ok) =>
-  `<h4>Sign here</h4><div><label for="s-name">Full name</label><input id="s-name" autocomplete="name" maxlength="80" value="${esc(name)}"></div><div class="dt"><span>Date</span><b>${nice(iso())}</b></div><div><div class="how2" role="tablist" aria-label="How to sign"><button type="button" role="tab" aria-selected="true" data-act="draw" data-stay>Draw</button><button type="button" role="tab" aria-selected="false" data-act="load" data-stay>Upload</button></div><div class="pad"><canvas aria-label="Sign in this box" tabindex="0"></canvas><span class="ph3">Sign here with your finger or mouse</span><label class="up" hidden>${I(A.up)}<b>Choose a picture of your signature</b><span>PNG or JPG, on white paper</span><input type="file" accept="image/png,image/jpeg" id="s-up"></label><button type="button" class="link" data-act="clear" data-stay hidden>Clear</button></div></div><label class="check" for="s-ok"><input type="checkbox" id="s-ok">${ok}</label><p id="s-err" role="alert" hidden></p><button class="btn m">${label}</button>`;
+  `<h4>Sign here</h4><div><label for="s-name">Full name</label><input id="s-name" autocomplete="name" maxlength="80" value="${esc(name)}"></div><div class="dt"><span>Date</span><b>${nice(iso())}</b></div><div><div class="how2" role="tablist" aria-label="How to sign"><button type="button" role="tab" aria-selected="true" data-act="draw" data-stay>Draw</button><button type="button" role="tab" aria-selected="false" data-act="load" data-stay>Upload</button></div><div class="pad"><canvas aria-label="Sign in this box" tabindex="0"></canvas><span class="ph3">Sign here with your finger or mouse</span><label class="up" hidden>${I(A.up)}<b>Choose a picture of your signature</b><span>PNG or JPG, on white paper</span><input type="file" accept="image/png,image/jpeg" id="s-up"></label><button type="button" class="text" data-act="clear" data-stay hidden>Clear</button></div></div><label class="check" for="s-ok"><input type="checkbox" id="s-ok">${ok}</label><p id="s-err" role="alert" hidden></p><button class="btn">${label}</button>`;
 export function signer(d) {
   const c = $('canvas', d);
   let drawn = 0,
@@ -84,11 +73,11 @@ export function signer(d) {
   c.height = c.clientHeight * k;
   g.scale(k, k);
   g.lineCap = g.lineJoin = 'round';
-  g.strokeStyle = '#14121a';
+  g.strokeStyle = '#17191a';
   const mark = () => {
       $('.ph3', d).hidden = drawn > 0 || up;
       $('.pad .up', d).hidden = drawn > 0 || !up;
-      $('.pad .link', d).hidden = !drawn;
+      $('.pad .text', d).hidden = !drawn;
       $('.pad', d).classList.toggle('ok', drawn > 40);
     },
     clear = () => {
@@ -163,10 +152,10 @@ export function read(id, as, after) {
   if (!a) return;
   let s;
   const foot = a.sign
-      ? `<div class="acts foot"><button type="button" class="btn m" data-act="pdf" data-stay>Download the PDF</button><button type="button" class="btn q" data-act="print" data-stay>Print</button></div>`
+      ? `<div class="acts foot"><button type="button" class="btn" data-act="pdf" data-stay>Download the PDF</button><button type="button" class="btn q" data-act="print" data-stay>Print</button></div>`
       : as === 'tenant'
         ? `<form class="fields sg" novalidate>${signBox(a.body.tenant, 'Sign', 'I have read it all and I agree')}<button type="button" class="btn q" data-act="pdf" data-stay>Download to read first</button></form><button type="button" class="jump" data-act="jump" data-stay>Go to the signature</button>`
-        : `<div class="acts foot"><p class="lead">Waiting for ${esc(a.body.tenant)} to sign on the tenant page.</p><button type="button" class="btn m" data-act="pdf" data-stay>Download the PDF</button><button type="button" class="btn q" data-act="drop">Take it back</button></div>`,
+        : `<div class="acts foot"><p class="soft">Waiting for ${esc(a.body.tenant)} to sign on the tenant page.</p><button type="button" class="btn" data-act="pdf" data-stay>Download the PDF</button><button type="button" class="btn q" data-act="drop">Take it back</button></div>`,
     d = sheet(
       `<h2 id="dh" class="vh">${esc(a.name)}</h2><i class="rp" aria-hidden="true"></i>${page(a)}${foot}`,
       {
@@ -212,7 +201,7 @@ export function read(id, as, after) {
       if (u && y.set) Object.assign(u, y.set);
     });
     d.close();
-    toast('Signed. Both sides can open it in Papers.');
+    toast('Signed. Both sides can open it.');
     after?.();
   };
 }

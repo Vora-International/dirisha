@@ -1,6 +1,6 @@
-import { mark, stacked } from './logo.js';
+import { mark, logo } from './logo.js';
 import { WHATSAPP } from './config.js';
-export { mark, stacked };
+export { mark, logo };
 export const wa = (t) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`;
 export const $ = (s, r = document) => r.querySelector(s),
   $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,4 +17,3 @@ export function toast(msg, link) {
   clearTimeout(tt);
   tt = setTimeout(() => t.classList.remove('on'), 5200);
 }
-export const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;

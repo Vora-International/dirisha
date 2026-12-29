@@ -2,10 +2,10 @@
 import { $, esc, toast } from './ui.js';
 import { state, change, owed, roll, ksh, iso, short, monthName } from './store.js';
 import { I, A, sheet, read, showReceipt } from './desk.js';
+import { line, FIX } from './landlord.js';
 import { nice } from './paper.js';
 let at = 'A4';
 export const seeAs = (id) => (at = id);
-const STEP = ['Seen', 'Being fixed', 'Fixed'];
 const dueDay = (due) => {
   const d = new Date(),
     n = new Date(d.getFullYear(), d.getMonth() + (d.getDate() >= due ? 1 : 0), due);
@@ -17,7 +17,7 @@ export function tenant(v) {
     all = r.units.filter((x) => x.tenant),
     u = all.find((x) => x.id === at) || all[0];
   if (!u) {
-    v.innerHTML = `<div class="empty"><h1>No tenants yet.</h1><p>Add a tenant to a door first. Then this page shows what they see.</p><a class="btn m" href="#building">Open the building</a></div>`;
+    v.innerHTML = `<div class="col"><h1>No tenants yet.</h1><p>Add one to a home first. Then this page shows what they see.</p><a class="btn" href="#building">Open the building</a></div>`;
     return;
   }
   const bal = owed(u),
@@ -26,24 +26,15 @@ export function tenant(v) {
     papers = r.papers.filter((a) => a.unit === u.id && a.body.tenant === u.tenant),
     said = r.claims.find((c) => c.unit === u.id && c.who === u.tenant),
     due = papers.find((a) => !a.sign),
-    done = papers.filter((a) => a.sign),
-    copy = (l, t) =>
-      `<button type="button" class="cp" data-cp="${esc(t)}"><span>${l}</span><b>${esc(t)}</b>${I(A.copy)}</button>`;
-  v.innerHTML = `<div class="ten"><header class="top"><div><h1>${u.id}</h1><p class="mute">${esc(r.building)}</p></div><div class="as"><label for="as">You are looking as</label><select id="as">${all.map((x) => `<option ${x === u ? 'selected' : ''} value="${x.id}">${x.id}, ${esc(x.tenant)}</option>`).join('')}</select></div></header>
-${due ? `<button type="button" class="due" data-read="${esc(due.id)}"><span><b>${esc(due.name)}</b>Read it, then sign</span>${I(A.go)}</button>` : ''}
-<section class="owe ${bal ? '' : 'ok'}"><p>${bal ? 'You owe' : 'You have paid for ' + monthName(r.month)}</p><p class="big">${ksh(bal || Math.max(0, u.paid))}</p>${
-    bal
-      ? `<div class="cps">${r.no ? copy(esc(r.how || 'Paybill'), r.no) : `<p class="cp"><span>${esc(r.how || 'Paybill')}</span><b>Ask your landlord</b></p>`}${copy('Account', u.id)}</div><p class="small">Pay from your own M-Pesa menu. The money goes straight to your landlord.</p>${said ? `<p class="told"><b>You told your landlord.</b> ${ksh(said.amt)}, waiting for a yes.</p>` : '<button type="button" class="btn w" data-told>I have paid</button>'}`
-      : `<p class="small">Next rent is due on ${dueDay(r.due)}.</p>`
-  }</section>
-<section><h2>Receipts</h2>${ps.length ? `<div class="list pays">${ps.map((p) => `<button type="button" data-rc="${r.pays.indexOf(p)}"><b>${short(p.at)}</b><span>${esc(p.how || '')}</span><b class="amt">${ksh(p.amt)}</b></button>`).join('')}</div>` : '<p class="mute">They show here after your landlord records a payment.</p>'}</section>
-<section><h2>Something broken?</h2><form id="rf" class="one" novalidate><label class="vh" for="rt">Tell your landlord</label><input id="rt" maxlength="200" placeholder="The kitchen tap is leaking"><button class="btn m">Report it</button></form>${mine
-    .map(
-      (x) =>
-        `<div class="step ${x.st}"><p>${esc(x.text)}</p><ol>${STEP.map((n, i) => `<li class="${i <= ['new', 'doing', 'done'].indexOf(x.st) ? 'on' : ''}">${n}</li>`).join('')}</ol></div>`,
-    )
-    .join('')}</section>
-${done.length ? `<section><h2>Papers</h2><div class="list papers">${done.map((a) => `<button type="button" class="pap" data-read="${esc(a.id)}"><b>${esc(a.name)}</b><span></span><span class="mute">Signed ${nice(a.sign.at)}</span><i class="paid">Open</i></button>`).join('')}</div></section>` : ''}</div>`;
+    done = papers.filter((a) => a.sign);
+  v.innerHTML = `<div class="app"><header class="sum"><p>${esc(u.id)}, ${esc(r.building)}</p><h1>${bal ? ksh(bal) : 'Paid.'}</h1><p>${bal ? `due for ${monthName(r.month)}` : `Next rent is due on ${dueDay(r.due)}.`}</p>${bal && !said ? '<button type="button" class="btn" data-told>I have paid</button>' : ''}</header>
+${said && bal ? `<div class="claim"><p>You told your landlord that ${ksh(said.amt)} was paid. Waiting for a yes.</p></div>` : ''}
+${due ? `<div class="claim"><p><b>${esc(due.name)}</b> is ready for you to read.</p><button type="button" class="btn s" data-read="${esc(due.id)}">Read and sign</button></div>` : ''}
+${bal ? `<dl class="facts pay">${r.no ? `<div><dt>${esc(r.how)}</dt><dd><button type="button" class="text" data-cp="${esc(r.no)}">${esc(r.no)}${I(A.copy)}</button></dd></div>` : ''}<div><dt>Account</dt><dd><button type="button" class="text" data-cp="${esc(u.id)}">${esc(u.id)}${I(A.copy)}</button></dd></div></dl><p class="soft">Pay ${r.no ? 'from your own M-Pesa menu' : 'the way you always do'}. The money goes straight to your landlord.</p>` : ''}
+<h2>Receipts</h2><div class="lines">${ps.map((p) => line(`data-rc="${r.pays.indexOf(p)}"`, ksh(p.amt), `${short(p.at)}${p.how ? ', ' + esc(p.how) : ''}`, I(A.go))).join('') || '<p class="soft">They show here when your landlord records a payment.</p>'}</div>
+<h2>Something broken?</h2><form id="rf" class="one" novalidate><label class="vh" for="rt">Tell your landlord</label><input id="rt" maxlength="200" placeholder="The kitchen tap is leaking"><button class="btn">Report</button></form><div class="lines">${mine.map((x) => `<div class="ln ${x.st}"><span><b>${esc(x.text)}</b><small>${short(x.at)}</small></span><em>${FIX[x.st]}</em></div>`).join('')}</div>
+${done.length ? `<h2>Papers</h2><div class="lines">${done.map((a) => line(`data-read="${esc(a.id)}"`, esc(a.name), `Signed ${nice(a.sign.at)}`, I(A.go), 'pap')).join('')}</div>` : ''}
+<div class="as"><label for="as">This is what one tenant sees. Show</label><select id="as">${all.map((x) => `<option ${x === u ? 'selected' : ''} value="${esc(x.id)}">${esc(x.id)}, ${esc(x.tenant)}</option>`).join('')}</select><a class="text" href="#building">Back to the building</a></div></div>`;
   $('#as').onchange = (e) => {
     at = e.target.value;
     tenant(v);
@@ -76,7 +67,7 @@ ${done.length ? `<section><h2>Papers</h2><div class="list papers">${done.map((a)
   };
   const tell = () => {
     const d = sheet(
-      `<h2 id="dh">Tell your landlord</h2><p class="lead">They check their phone, press yes, and your receipt appears here.</p><form class="fields" novalidate><div><label for="k-a">Amount, KSh</label><input id="k-a" inputmode="numeric" value="${bal}"></div><div><label for="k-r">M-Pesa code, if you have it</label><input id="k-r" maxlength="20" autocapitalize="characters" autocomplete="off"></div><p id="s-err" role="alert" hidden></p><button class="btn m">Tell them</button></form>`,
+      `<h2 id="dh">Tell your landlord</h2><p class="soft">They check their phone, press yes, and your receipt appears here.</p><form class="fields" novalidate><div><label for="k-a">Amount, KSh</label><input id="k-a" inputmode="numeric" value="${bal}"></div><div><label for="k-r">M-Pesa code, if you have it</label><input id="k-r" maxlength="20" autocapitalize="characters" autocomplete="off"></div><p id="s-err" role="alert" hidden></p><button class="btn">Tell them</button></form>`,
     );
     $('form', d).onsubmit = (e) => {
       e.preventDefault();

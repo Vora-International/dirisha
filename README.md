@@ -1,6 +1,8 @@
 # Halisi Rent
 
-Know who has paid. A landlord sees the building as it stands today: who has paid, who owes and which door is empty.
+Rent, without the chasing. One list of homes shows who has paid and who has not.
+
+The rule here is as little design as possible: one column, the phone's own font, one green, no pictures.
 
 **Live:** https://halisi-rent.vercel.app · Made by [Vora](https://vorainternational.com)
 
@@ -19,23 +21,19 @@ There is no build step. What is in `public/` is what goes live. Every push to `m
 
 | File | What it does |
 | --- | --- |
-| `public/js/config.js` | Links. Start here. |
+| `public/index.html` | The landing page, as plain HTML. It reads without JavaScript. |
+| `public/js/config.js` | Links |
 | `public/js/store.js` | All data, backup and restore, and the sample building (`seed`) |
-| `public/js/front.js` | Front page (a month of rent you can drag), about, contact |
-| `public/js/tiles.js` | The doors. Black has paid, orange owes, white is not due yet, open is empty |
-| `public/js/landlord.js`, `tenant.js`, `setup.js` | The landlord's five tabs, the tenant's page, adding a building |
-| `public/js/agree.js` | Writing, signing and changing an agreement |
-| `public/js/admin.js` | The admin portal (`/admin`), with sample landlords |
-| `public/js/desk.js`, `paper.js` | Sheets, signing, agreements, receipts and their PDFs |
+| `public/js/landlord.js` | The app: Rent, Repairs, More |
+| `public/js/tenant.js`, `setup.js`, `admin.js` | Tenant page, adding a building, the admin page (`/admin`) |
+| `public/js/agree.js`, `paper.js`, `desk.js` | Agreements, receipts, their PDFs, sheets and signing |
 | `public/js/terms.js` | The tenancy terms. **A draft: an advocate must set the words.** |
-| `public/js/app.js` | Menu, footer, page switching |
+| `public/js/front.js`, `app.js` | The landing list, the about page, page switching |
 | `public/css/rent.css` | All styles |
-| `public/img/door-*.webp` | The four doors. One generated picture, repainted |
-| `tests/customer_test.py` | The customer test |
+| `tests/` | The customer test and the device test |
 
 ## Before real customers
 
-- [ ] Before `main`: the page says tenants get their own page and both sides keep a copy. That needs the database first.
 - [ ] Add a database and logins. Today data stays in the landlord's browser, with a backup file they can save and restore.
 - [ ] Close `/admin` behind a login. Today anyone with the address can open it. It holds only samples.
 - [ ] Have an advocate set the words in `terms.js`
@@ -44,7 +42,4 @@ There is no build step. What is in `public/` is what goes live. Every push to `m
 - [ ] Give each tenant a private link to their page
 - [ ] Privacy policy, and registration with the Data Commissioner
 
-## Credits
-
-Schibsted Grotesk (SIL Open Font License). The door and the empty room are generated pictures.
 The Halisi name, logo and code belong to Vora. All rights reserved.

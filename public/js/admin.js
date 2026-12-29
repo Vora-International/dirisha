@@ -1,7 +1,8 @@
 // The admin portal, for the people who run Halisi Rent. It never shows who has paid what.
 import { $, esc, toast, wa } from './ui.js';
 import { iso, short } from './store.js';
-import { I, A, sheet, phone, shell } from './desk.js';
+import { sheet, phone, shell } from './desk.js';
+import { line } from './landlord.js';
 import { TENANCY, CHANGE, VERSION } from './terms.js';
 const KEY = 'halisi.rent.admin.v1',
   day = (n) => iso(new Date(Date.now() - n * 864e5)),
@@ -105,14 +106,19 @@ const ST = { new: 'Waiting', on: 'Active', off: 'Paused' },
   doors = (l) => l.b.reduce((a, b) => a + b[2], 0),
   who = (id) => D.lords.find((l) => l.id === id)?.name || 'Someone';
 let tab = 'now',
-  find = '',
-  only = '';
+  find = '';
 const lord = (l) =>
-  `<button type="button" data-lord="${esc(l.id)}"><b>${esc(l.name)}</b><span class="mute">${esc(l.b.map((b) => b[0]).join(', '))}</span><i class="${{ new: 'part', on: 'paid', off: 'empty' }[l.st]}">${ST[l.st]}</i></button>`;
+  line(`data-lord="${esc(l.id)}"`, esc(l.name), esc(l.b.map((b) => b[0]).join(', ')), ST[l.st], l.st);
 const ask = (q) =>
-  `<button type="button" data-ask="${esc(q.id)}"><b>${esc(q.text)}</b><span class="mute">${esc(who(q.from))}, ${short(q.at)}</span><i class="${q.st === 'open' ? 'part' : 'paid'}">${q.st === 'open' ? 'Open' : 'Answered'}</i></button>`;
+  line(
+    `data-ask="${esc(q.id)}"`,
+    esc(q.text),
+    `${esc(who(q.from))}, ${short(q.at)}`,
+    q.st === 'open' ? 'Open' : 'Answered',
+    q.st,
+  );
 const box = (l, f, none) =>
-  l.length ? `<div class="list wide">${l.map(f).join('')}</div>` : `<p class="mute nothing">${none}</p>`;
+  l.length ? `<div class="lines">${l.map(f).join('')}</div>` : `<p class="soft">${none}</p>`;
 export function admin(v) {
   const wait = D.lords.filter((l) => l.st === 'new'),
     open = D.asks.filter((q) => q.st === 'open'),
@@ -121,9 +127,7 @@ export function admin(v) {
     const k = find.toLowerCase();
     return box(
       D.lords.filter(
-        (x) =>
-          (!only || x.st === only) &&
-          (!k || (x.name + ' ' + x.b.map((b) => b.join(' ')).join(' ')).toLowerCase().includes(k)),
+        (x) => !k || (x.name + ' ' + x.b.map((b) => b.join(' ')).join(' ')).toLowerCase().includes(k),
       ),
       lord,
       'Nobody matches that.',
@@ -133,33 +137,31 @@ export function admin(v) {
     `<ol class="trm">${l.map(([a, b]) => `<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol>`;
   const body = {
     now: () =>
-      `<section class="sumup"><div><p class="lab">Homes on Halisi Rent</p><p class="big">${on.reduce((a, l) => a + doors(l), 0)}</p></div><dl><div><dt>Landlords active</dt><dd>${on.length || 'None'}</dd></div><div><dt>Waiting for a yes</dt><dd class="${wait.length ? 'hot' : ''}">${wait.length || 'None'}</dd></div><div><dt>Questions open</dt><dd>${open.length || 'None'}</dd></div></dl></section><h2>Waiting for a yes</h2>${box(wait, lord, 'Nobody is waiting.')}<h2>Questions</h2>${box(open, ask, 'Everything is answered.')}${
+      `<header class="sum"><p>Homes on Halisi Rent</p><h1>${on.reduce((a, l) => a + doors(l), 0)}</h1><p>from ${on.length} active landlord${on.length === 1 ? '' : 's'}. These are samples.</p></header><h2>Waiting for a yes</h2>${box(wait, lord, 'Nobody is waiting.')}<h2>Questions</h2>${box(open, ask, 'Everything is answered.')}${
         D.log.length
-          ? `<h2>What the team did</h2><ul class="log">${D.log
+          ? `<h2>Done lately</h2><ul class="log">${D.log
               .slice(0, 6)
-              .map((l) => `<li><span>${esc(l.text)}</span><span class="mute">${short(l.at)}</span></li>`)
+              .map((l) => `<li><span>${esc(l.text)}</span><small>${short(l.at)}</small></li>`)
               .join('')}</ul>`
           : ''
       }`,
     lords: () =>
-      `<div class="bar2"><div class="find"><label class="vh" for="fd">Find a landlord or building</label><input id="fd" type="search" placeholder="Name, building or town" value="${esc(find)}"></div><div class="seg" role="group" aria-label="Show">${[['', 'All'], ...Object.entries(ST)].map(([k, n]) => `<button type="button" data-only="${k}" aria-pressed="${only === k}">${n}</button>`).join('')}</div></div><div id="ll">${list()}</div>`,
-    help: () => box([...open, ...D.asks.filter((q) => q.st !== 'open')], ask, 'No questions yet.'),
+      `<header class="sum"><h1>Landlords</h1></header><label class="vh" for="fd">Find a landlord or building</label><input id="fd" type="search" placeholder="Name, building or town" value="${esc(find)}"><div id="ll">${list()}</div>`,
+    help: () =>
+      `<header class="sum"><h1>Questions</h1></header>${box([...open, ...D.asks.filter((q) => q.st !== 'open')], ask, 'No questions yet.')}`,
     terms: () =>
-      `<p class="note">${I(A.lock)}<span>Set by the lawyer. Admin and landlords can read them, not change them. ${esc(VERSION)}.</span></p><h2>Tenancy agreement</h2>${terms(TENANCY)}<h2>Change to an agreement</h2>${terms(CHANGE)}`,
+      `<header class="sum"><h1>Terms</h1><p>Set by the lawyer. Nobody can change them here. ${esc(VERSION)}.</p></header><h2>Tenancy agreement</h2>${terms(TENANCY)}<h2>Change to an agreement</h2>${terms(CHANGE)}`,
   }[tab]();
-  v.innerHTML = shell({
-    name: 'Admin',
-    title: { now: 'Admin', lords: 'Landlords', help: 'Questions', terms: 'Terms' }[tab],
-    note: 'Sample landlords. You never see who has paid what.',
+  shell({
     tabs: [
-      ['now', 'Now', A.rent],
-      ['lords', 'Landlords', A.people, wait.length],
-      ['help', 'Questions', A.chat, open.length],
-      ['terms', 'Terms', A.papers],
+      ['now', 'Now'],
+      ['lords', 'People', wait.length],
+      ['help', 'Help', open.length],
+      ['terms', 'Terms'],
     ],
     tab,
-    body,
   });
+  v.innerHTML = `<div class="app">${body}</div>`;
   const fd = $('#fd');
   if (fd)
     fd.oninput = () => {
@@ -173,10 +175,6 @@ export function admin(v) {
       tab = x.t;
       admin(v);
       scrollTo(0, 0);
-    } else if ('only' in x) {
-      only = x.only;
-      admin(v);
-      $(`[data-only="${only}"]`, v).focus();
     } else if (x.lord)
       one(
         D.lords.find((l) => l.id === x.lord),
@@ -197,7 +195,7 @@ function one(l, done) {
       done();
     },
     d = sheet(
-      `<h2 id="dh">${esc(l.name)}</h2><p class="lead">${ST[l.st]}, joined ${short(l.at)}</p><dl class="facts">${l.b.map((b) => `<div><dt>${esc(b[0])}, ${esc(b[1])}</dt><dd>${b[2]} doors</dd></div>`).join('')}<div><dt>Last here</dt><dd>${short(l.seen)}</dd></div></dl><form class="fields " novalidate><div><label for="l-p">Phone</label><input id="l-p" inputmode="tel" maxlength="16" placeholder="0712 345 678" value="${esc(l.phone)}"></div><div><label for="l-n">Note for the team</label><textarea id="l-n" rows="2" maxlength="300">${esc(l.note)}</textarea></div><p id="s-err" role="alert" hidden></p><button class="btn q">Save</button></form><div class="acts">${l.st === 'new' ? '<button type="button" class="btn m" data-act="yes">Approve</button>' : l.st === 'on' ? '<button type="button" class="btn q" data-act="off">Pause</button>' : '<button type="button" class="btn m" data-act="yes">Make active</button>'}</div>`,
+      `<h2 id="dh">${esc(l.name)}</h2><p class="soft">${ST[l.st]}, joined ${short(l.at)}</p><dl class="facts">${l.b.map((b) => `<div><dt>${esc(b[0])}, ${esc(b[1])}</dt><dd>${b[2]} homes</dd></div>`).join('')}<div><dt>Last here</dt><dd>${short(l.seen)}</dd></div></dl><form class="fields " novalidate><div><label for="l-p">Phone</label><input id="l-p" inputmode="tel" maxlength="16" placeholder="0712 345 678" value="${esc(l.phone)}"></div><div><label for="l-n">Note for the team</label><textarea id="l-n" rows="2" maxlength="300">${esc(l.note)}</textarea></div><p id="s-err" role="alert" hidden></p><button class="btn q">Save</button></form><div class="acts">${l.st === 'new' ? '<button type="button" class="btn" data-act="yes">Approve</button>' : l.st === 'on' ? '<button type="button" class="btn q" data-act="off">Pause</button>' : '<button type="button" class="btn" data-act="yes">Make active</button>'}</div>`,
       { yes: set('on', 'approved'), off: set('off', 'paused') },
     );
   $('form', d).onsubmit = (e) => {
@@ -218,7 +216,7 @@ function one(l, done) {
 function reply(q, done) {
   const l = D.lords.find((x) => x.id === q.from),
     d = sheet(
-      `<h2 id="dh">${esc(who(q.from))} asks</h2><p class="lead">${esc(q.text)}</p><form class="fields " novalidate><div><label for="q-a">Answer</label><textarea id="q-a" rows="4" maxlength="600">${esc(q.say)}</textarea></div><p id="s-err" role="alert" hidden></p><button class="btn m">Answer on WhatsApp</button></form>`,
+      `<h2 id="dh">${esc(who(q.from))} asks</h2><p class="soft">${esc(q.text)}</p><form class="fields " novalidate><div><label for="q-a">Answer</label><textarea id="q-a" rows="4" maxlength="600">${esc(q.say)}</textarea></div><p id="s-err" role="alert" hidden></p><button class="btn">Answer on WhatsApp</button></form>`,
     );
   $('form', d).onsubmit = (e) => {
     e.preventDefault();

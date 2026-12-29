@@ -1,47 +1,29 @@
+// Pages, the header and the footer.
 import { reset } from './store.js';
-import { $, $$, stacked, toast, wa } from './ui.js';
-import { VORA, SPACES, WHATSAPP } from './config.js';
-import { nav } from './nav.js';
+import { $, toast } from './ui.js';
 import * as F from './front.js';
 import { app } from './landlord.js';
 import { tenant } from './tenant.js';
 import { setup } from './setup.js';
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches,
-  home = $('#home'),
+const home = $('#home'),
   view = $('#view'),
-  bar = $('#bar'),
-  menu = $('#menu'),
-  talk = wa('Hello, I have a question about Halisi Rent.');
-const { open: openMenu, isOpen } = nav({
-  bar,
-  menu,
-  talk,
-  links: [
-    ['Landlords', '#building'],
-    ['Tenants', '#tenant'],
-    ['About', '#about'],
-    ['Contact', '#contact'],
-  ],
-  action: ['Add your building', '#setup'],
-});
-$('#foot').innerHTML =
-  `<div class="f-in"><h2>Rent day, without the notebook.</h2><a class="btn w" href="#setup">Add your building</a><nav aria-label="Footer"><a href="#building">Landlords</a><a href="#tenant">Tenants</a><a href="#about">About</a><a href="#contact">Contact</a><a href="${SPACES}">Halisi Spaces</a><a href="#privacy">Privacy</a><a href="${talk}" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+${WHATSAPP}">0789 979 124</a></nav><div class="f-end"><a href="#home" aria-label="Halisi Rent, home">${stacked(38)}</a><a href="${VORA}" target="_blank" rel="noopener" id="vora">Made by Vora</a><small>Names and amounts shown are samples.</small></div></div>`;
+  bar = $('#bar');
+const menu = bar.innerHTML;
+bar.onclick = (e) => e.target.closest('.tabs') && view.onclick?.(e);
 // routes
 const ROUTES = {
     setup,
     building: app,
     tenant,
     about: F.about,
-    contact: F.contact,
     admin: (v) => import('./admin.js').then((m) => location.hash === '#admin' && m.admin(v)),
     privacy,
   },
   NAMES = {
-    setup: 'Add your building',
+    setup: 'New building',
     building: 'Your building',
     tenant: 'Your home',
     about: 'About',
-    contact: 'Contact',
     admin: 'Admin',
     privacy: 'Privacy',
   },
@@ -50,13 +32,13 @@ const ROUTES = {
     '/landlord': 'building',
     '/tenant': 'tenant',
     '/about': 'about',
-    '/contact': 'contact',
+    '/contact': 'about',
     '/admin': 'admin',
   };
 if (PLAIN[location.pathname])
   history.replaceState(null, '', '/' + location.search + (location.hash || '#' + PLAIN[location.pathname]));
 function privacy(v) {
-  v.innerHTML = `<div class="about"><h1>Privacy.</h1><div class="prose"><p>Everything you type stays in this browser, on this device. We cannot see your tenants or your money.</p><p>That also means we cannot get it back for you. If you clear this browser or lose the phone, it is gone. Keep a backup. It is in Settings, on your building page.</p><p>A message leaves your phone only when you press send in WhatsApp.</p><button class="btn m" id="wipe">Delete my data</button><p class="mute">A full policy comes with accounts and online saving.</p></div></div>`;
+  v.innerHTML = `<div class="col"><h1>Your data stays with you.</h1><p>Everything you type is kept in this browser, on this device. We cannot see your tenants or your money.</p><p>We also cannot get it back for you. If you clear this browser or lose the phone, it is gone, so keep a backup. You will find it in the app, under More.</p><p>A message leaves your phone only when you press send in WhatsApp.</p><div class="talk"><button type="button" class="text" id="wipe">Delete my data</button></div></div>`;
   const b = $('#wipe');
   b.onclick = () => {
     if (!b.dataset.sure) {
@@ -75,40 +57,28 @@ function privacy(v) {
 }
 let cur = '',
   pos = {};
-// The new page is there at once, then fades up. This is a tool, so nobody waits for motion.
 function route() {
-  const first = !cur;
-  show();
-  if (!first && !still) (home.hidden ? view : home).animate([{ opacity: 0.25 }, { opacity: 1 }], 200);
-}
-function show() {
-  const h = location.hash.slice(1) || 'home';
-  pos[cur] = scrollY;
-  const back = route.pop,
+  const h = location.hash.slice(1) || 'home',
+    back = route.pop,
     same = cur === h;
+  if (cur) pos[cur] = scrollY;
   route.pop = false;
-  if (isOpen()) openMenu(false, false);
   view.onclick = view.onchange = null;
-  F.leave();
+  bar.innerHTML = menu;
   home.hidden = h !== 'home';
   if (h === 'home') {
     view.innerHTML = '';
-    document.title = 'Halisi Rent | Know who has paid';
-    F.home();
+    document.title = 'Halisi Rent | Rent, without the chasing';
   } else {
     if (ROUTES[h]) ROUTES[h](view);
     else
-      view.innerHTML = `<div class="empty"><h1>That page is not here.</h1><p>The link may be old or mistyped.</p><a class="btn" href="#home">Go to the start</a></div>`;
+      view.innerHTML = `<div class="col"><h1>That page is not here.</h1><p>The link may be old or mistyped.</p><a class="btn" href="#home">Go to the start</a></div>`;
     document.title = (NAMES[h] || 'Not found') + ' | Halisi Rent';
     if (cur) view.focus({ preventScroll: true });
   }
   document.body.dataset.at = h;
   if (!same) scrollTo(0, back ? pos[h] || 0 : 0);
-  $$('#menu nav a, #bar nav a').forEach((x) =>
-    x.toggleAttribute('aria-current', x.hash === '#' + h && x.host === location.host),
-  );
   cur = h;
-  onScroll();
 }
 addEventListener('popstate', () => {
   route.pop = true;
@@ -116,22 +86,14 @@ addEventListener('popstate', () => {
 addEventListener('hashchange', route);
 document.addEventListener('click', (e) => {
   const l = e.target.closest('a[href^="#"]');
-  if (l) {
-    if (l.hash === location.hash) {
-      e.preventDefault();
-      route();
-    } else setTimeout(() => (route.pop = false));
-  }
+  if (!l) return;
+  if (l.hash === location.hash) {
+    e.preventDefault();
+    route();
+    scrollTo(0, 0);
+  } else setTimeout(() => (route.pop = false));
 });
-let ly = 0;
-function onScroll() {
-  const y = scrollY;
-  bar.classList.toggle('solid', y > 20);
-  bar.classList.toggle('away', y > ly && y > 220 && !isOpen());
-  ly = y;
-}
-addEventListener('scroll', onScroll, { passive: true });
-addEventListener('resize', onScroll);
+F.home();
 route();
 // works offline after the first visit
 if ('serviceWorker' in navigator && self === top) navigator.serviceWorker.register('sw.js').catch(() => {});

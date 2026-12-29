@@ -1,4 +1,4 @@
-const C='halisi-rent-7',CORE=['./','index.html','css/rent.css','js/admin.js','js/agree.js','js/app.js','js/config.js','js/desk.js','js/front.js','js/landlord.js','js/logo-stack.js','js/logo.js','js/nav.js','js/paper.js','js/setup.js','js/store.js','js/tenant.js','js/terms.js','js/tiles.js','js/ui.js','fonts/schibsted.woff2','img/favicon.svg','img/door-paid.webp','img/door-owes.webp','img/door-due.webp','img/door-empty.webp'];
+const C='halisi-rent-8',CORE=['./','index.html','css/rent.css','js/admin.js','js/agree.js','js/app.js','js/bits.js','js/config.js','js/desk.js','js/front.js','js/landlord.js','js/logo.js','js/paper.js','js/setup.js','js/store.js','js/tenant.js','js/terms.js','js/ui.js','img/favicon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin||new URL(e.request.url).pathname.startsWith('/api/'))return;

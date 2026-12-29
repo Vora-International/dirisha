@@ -1,39 +1,40 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Halisi Rent | Know who has paid</title>
-<meta name="description" content="Rent collection for landlords in Kenya. See every door in your building: who has paid, who owes and which home is empty. Receipts, repairs and agreements in one place.">
-<meta property="og:title" content="Halisi Rent"><meta property="og:description" content="Know who has paid."><meta property="og:type" content="website"><meta property="og:image" content="https://halisi-rent.vercel.app/img/share.png"><meta name="twitter:card" content="summary_large_image">
+<title>Halisi Rent | Rent, without the chasing</title>
+<meta name="description" content="A simple app for landlords in Kenya. See who has paid, send the receipt and remind the rest, from one list on your phone.">
+<meta property="og:title" content="Halisi Rent"><meta property="og:description" content="Rent, without the chasing."><meta property="og:type" content="website"><meta property="og:image" content="https://halisi-rent.vercel.app/img/share.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="img/app-icon.png">
-<link rel="preload" href="fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/rent.css"></head>
 <body>
-<nav aria-label="Skip"><a class="skip" href="#building">Skip to the building</a></nav>
-<header id="bar"></header>
-<div id="menu" role="dialog" aria-modal="true" aria-label="Menu"></div>
-<main><span id="building"></span>
-<div id="home" hidden>
- <section class="hero">
-  <h1>Know who has paid.</h1>
-  <div id="month">
-   <div class="h-go"><p>Rent, receipts, repairs and agreements for your building, in one simple app.</p><div class="go2"><a class="btn m" href="#setup">Add your building</a><a class="btn q" href="#building">Try the sample</a></div></div>
-   <div class="h-sum"><p class="big"><small>KSh</small> <span id="sofar">0</span></p><p class="mute" id="ofall"></p></div>
-   <div class="h-day"><label for="day"><b id="dayname"></b><span>Drag the month. Tap a door.</span></label><input type="range" id="day" min="1" max="31" value="1"></div>
-   <div id="grid"></div><div id="legend"></div>
-  </div>
- </section>
- <section class="feat"><div><h2>Write it once.</h2><p>Record a payment. The door turns black, the balance updates and the receipt is ready.</p></div>
-  <div class="live"><form id="try" novalidate><label for="ta">A6, D.M. paid, KSh</label><input id="ta" inputmode="numeric" value="18,000" maxlength="7"><div class="seg" role="radiogroup" aria-label="Paid by"><label><input type="radio" name="th" value="M-Pesa" checked><span>M-Pesa</span></label><label><input type="radio" name="th" value="Bank"><span>Bank</span></label><label><input type="radio" name="th" value="Cash"><span>Cash</span></label></div><p id="t-err" role="alert" hidden></p><button class="btn m">Save the payment</button></form><div id="out" aria-live="polite"></div></div></section>
- <section class="feat"><div><h2>Sign it here.</h2><p>Write the agreement in a minute. Your tenant reads it and signs with a finger. Both keep the copy.</p></div>
-  <div class="live" id="signit"><div class="pad"><canvas aria-label="Try signing here" tabindex="0"></canvas><span class="ph3">Try it. Sign here.</span><label class="up" hidden><input type="file" id="s-up" tabindex="-1"></label><button type="button" class="link" hidden>Clear</button></div></div></section>
- <section class="feat"><div><h2>See it fixed.</h2><p>Your tenant reports a leak. You move it along, and nobody has to ask twice.</p></div>
-  <button type="button" class="live" id="fixit" data-k="0"><b>A4</b><span class="what">Kitchen tap leaks</span><span class="track"><i></i><i></i><i></i></span><span class="now" aria-live="polite">Reported by the tenant</span></button></section>
- <section class="ten-say"><h2>Your tenants get their own page.</h2><p>What they owe, how to pay, every receipt. It opens on any phone, with nothing to install.</p><a class="btn q" href="#tenant">See what a tenant sees</a></section>
+<a class="skip" href="#building">Skip to the app</a>
+<header id="bar"><a href="#home" aria-label="Halisi Rent, home"><span class="logo"><svg viewBox="3 3 58 58" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M3 3H23V19.76L10.76 32L23 44.24V61H3ZM61 3H41V19.76L53.24 32L41 44.24V61H61Z"/><path class="gem" d="M32 15L49 32L32 49L15 32Z"/></svg><b>Halisi Rent</b></span></a><nav aria-label="Main"><a href="#about">About</a><a href="#building">Open app</a></nav></header>
+<main>
+<div id="home" class="col">
+<h1>Rent, without the chasing.</h1>
+<p>Halisi Rent is one list of your homes. It shows who has paid and who has not.</p>
+<p class="go"><a class="btn" href="#setup">Add your building</a><a href="#building">See a sample</a></p>
+<section id="demo" aria-label="Try it">
+<p>Still to collect</p><p id="sum">KSh 39,500</p>
+<div class="r"><b>A6</b><span>D.M.</span><i>18,000</i><button type="button" class="tick" aria-pressed="false" aria-label="A6 has paid"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.500 12.500 4.200 4.200L18.500 8"/></svg></button></div>
+<div class="r"><b>C7</b><span>S.A.</span><i>21,500</i><button type="button" class="tick" aria-pressed="false" aria-label="C7 has paid"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.500 12.500 4.200 4.200L18.500 8"/></svg></button></div>
+<div class="r on"><b>A1</b><span>O.P.</span><i>Paid</i><button type="button" class="tick" aria-pressed="true" aria-label="A1 has paid"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.500 12.500 4.200 4.200L18.500 8"/></svg></button></div>
+<div class="r on"><b>A2</b><span>A.F.</span><i>Paid</i><button type="button" class="tick" aria-pressed="true" aria-label="A2 has paid"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.500 12.500 4.200 4.200L18.500 8"/></svg></button></div>
+<div class="r on"><b>A3</b><span>J.M.</span><i>Paid</i><button type="button" class="tick" aria-pressed="true" aria-label="A3 has paid"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5.500 12.500 4.200 4.200L18.500 8"/></svg></button></div>
+</section>
+<h2>Tap when rent comes in.</h2>
+<p>Try it on the list above. The home is marked paid and the total goes down.</p>
+<h2>The receipt is ready.</h2>
+<p>Send it on WhatsApp or save it as a PDF.</p>
+<h2>Remind the rest.</h2>
+<p>The message is written for you, with the name and the amount. You press send.</p>
+<h2>Keep the paperwork.</h2>
+<p>Repairs and signed agreements sit beside the rent. Tenants keep paying to your own paybill, till or bank.</p>
+<p class="go"><a class="btn" href="#setup">Add your building</a></p>
 </div>
 <div id="view" tabindex="-1"></div>
 </main>
-<footer id="foot"></footer>
+<footer id="foot"><a href="#about">About</a><a href="https://wa.me/254789979124?text=Hello%2C%20I%20have%20a%20question%20about%20Halisi%20Rent." target="_blank" rel="noopener">WhatsApp</a><a href="#privacy">Privacy</a><a href="https://vorainternational.com" target="_blank" rel="noopener" id="vora">Made by Vora</a><small>Names and amounts are samples.</small></footer>
 <div id="toast" role="status" aria-live="polite"></div>
-<noscript><p style="padding:20px">Halisi Rent needs JavaScript to open your building.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body></html>

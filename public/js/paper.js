@@ -1,8 +1,7 @@
 // Tenancy papers and rent receipts: the words, the page on screen, and the same page as a real PDF file.
 import { G } from './logo.js';
-import { S } from './logo-stack.js';
 import { state, ksh } from './store.js';
-import { esc, stacked } from './ui.js';
+import { esc, logo } from './ui.js';
 import { VERSION, TENANCY, CHANGE } from './terms.js';
 export const nice = (s) => {
   const [y, m, d] = s.split('-').map(Number);
@@ -19,7 +18,7 @@ export const make = (u, { agreed = [], from = '', changes = null } = {}) => ({
   terms: changes ? CHANGE : TENANCY,
   space: [
     ['Building', state().building],
-    ['Door', u.id],
+    ['Home', u.id],
   ],
   agreed,
   from,
@@ -46,7 +45,7 @@ const who = (a) => a.sign?.name || a.body.tenant || 'The tenant';
 const role = () => 'Tenant';
 // the page itself, used small on the shelf and large in the sheet
 export const page = (a) =>
-  `<div class="agr"><div class="d-top">${stacked(34)}<span class="d-no">${esc(a.unit)}</span></div><h3>${esc(a.name)}</h3><p class="d-st ${a.sign ? 'ok' : ''}">${a.sign ? 'Signed ' + nice(a.sign.at) : 'Waiting for the tenant'}</p><p class="wm">Draft terms. The lawyer sets the final words.</p><section><h4><i>1</i>Who it is between</h4><div class="d-two"><div><b>${esc(body(a).landlord)}</b><span>Landlord</span></div><div><b>${esc(who(a))}</b><span>${esc(role(a))}</span></div></div></section>${parts(
+  `<div class="agr"><div class="d-top">${logo}<span class="d-no">${esc(a.unit)}</span></div><h3>${esc(a.name)}</h3><p class="d-st ${a.sign ? 'ok' : ''}">${a.sign ? 'Signed ' + nice(a.sign.at) : 'Waiting for the tenant'}</p><p class="wm">Draft terms. The lawyer sets the final words.</p><section><h4><i>1</i>Who it is between</h4><div class="d-two"><div><b>${esc(body(a).landlord)}</b><span>Landlord</span></div><div><b>${esc(who(a))}</b><span>${esc(role(a))}</span></div></div></section>${parts(
     a,
   )
     .map(
@@ -147,7 +146,7 @@ export async function pdf(a) {
     M = 58,
     INK = '0.078 0.071 0.102',
     MUTE = '0.42 0.4 0.47',
-    JAC = '0.722 0.251 0.102',
+    ACC = '0.039 0.49 0.31',
     safe = (t) =>
       String(t)
         .replace(/[’‘]/g, "'")
@@ -171,7 +170,7 @@ export async function pdf(a) {
       (c += `0.88 0.87 0.91 RG 0.8 w ${x0} ${n2(yy)} m ${x1} ${n2(yy)} l S\n`),
     fresh = () => {
       if (c) pages.push(c);
-      c = `${JAC} rg 0 ${H - 6} ${W} 6 re f\n`;
+      c = `${ACC} rg 0 ${H - 6} ${W} 6 re f\n`;
       y = H - 60;
     },
     para = (t, x, w, s, lead, o = {}) => {
@@ -187,21 +186,20 @@ export async function pdf(a) {
       y -= lead;
     };
   fresh();
-  const k = 34 / S.base,
-    top = H - 44;
+  const top = H - 44;
   c += `${INK} rg ` + draw(G.posts, M - 3 * (34 / 58), top + 3 * (34 / 58), 34 / 58);
-  c += `${JAC} rg ` + draw(G.beacon, M - 3 * (34 / 58), top + 3 * (34 / 58), 34 / 58);
-  c += `${INK} rg ` + draw(S.a, M + 34 + 30 * k, top, k) + `${JAC} rg ` + draw(S.b, M + 34 + 30 * k, top, k);
+  c += `${ACC} rg ` + draw(G.beacon, M - 3 * (34 / 58), top + 3 * (34 / 58), 34 / 58);
+  text('Halisi Rent', M + 44, top - 22, 15, { b: 1 });
   text(a.sign ? 'Signed ' + nice(a.sign.at) : 'For signature', W - M, top - 20, 9, { right: 1, c: MUTE });
   y = top - 84;
   text(a.name, M, y, 27, { b: 1 });
   y -= 21;
-  text('Draft terms. The lawyer sets the final words.', M, y, 9.5, { c: JAC, b: 1 });
+  text('Draft terms. The lawyer sets the final words.', M, y, 9.5, { c: ACC, b: 1 });
   let no = 0;
   const head = (t, need = 90) => {
     y -= 34;
     if (y < need + 70) fresh();
-    text(++no + '.', M, y, 14, { b: 1, c: JAC });
+    text(++no + '.', M, y, 14, { b: 1, c: ACC });
     text(t, M + 24, y, 14, { b: 1 });
     y -= 10;
     rule(y);
@@ -245,7 +243,7 @@ export async function pdf(a) {
       y -= 22;
       l.forEach(([x, t], i) => {
         if (y < 120) fresh();
-        text(`${no}.${i + 1}`, M, y, 10, { c: JAC, b: 1 });
+        text(`${no}.${i + 1}`, M, y, 10, { c: ACC, b: 1 });
         text(x, M + 34, y, 11, { b: 1 });
         y -= 15.5;
         para(t, M + 34, W - 2 * M - 34, 10.5, 15.5);
@@ -331,7 +329,7 @@ function build(pages, im, pics, foot) {
 // ---- a receipt for one payment
 export const receiptRows = (p) => [
   ['Building', state().building],
-  ['Door', p.unit],
+  ['Home', p.unit],
   ['Received from', p.who],
   ['Date', nice(p.at)],
   ['Paid by', p.how || 'Not noted'],
@@ -339,29 +337,28 @@ export const receiptRows = (p) => [
   ['Left to pay', p.left == null ? 'Not noted' : p.left ? ksh(p.left) : 'Nothing'],
 ];
 export const receipt = (p) =>
-  `<div class="slip2"><div class="sl-top">${stacked(30)}<span>Receipt ${esc(p.id || '')}</span></div><p class="sl-amt">${ksh(p.amt)}</p><dl>${receiptRows(
+  `<div class="slip2"><div class="sl-top">${logo}<span>Receipt ${esc(p.id || '')}</span></div><p class="sl-amt">${ksh(p.amt)}</p><dl>${receiptRows(
     p,
   )
     .map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`)
-    .join('')}</dl><span class="sl-st" aria-hidden="true">${p.left === 0 ? 'Paid' : 'Received'}</span></div>`;
+    .join('')}</dl></div>`;
 export function receiptPdf(p) {
   const g = document.createElement('canvas').getContext('2d'),
     wide = (t, s) => ((g.font = `bold ${s}px Helvetica, Arial, sans-serif`), g.measureText(clean(t)).width),
     INK = '0.078 0.071 0.102',
-    MUR = '0.722 0.251 0.102',
-    M = 58,
-    k = 34 / S.base;
-  let c = `${MUR} rg 0 836 595 6 re f\n`,
+    ACC = '0.039 0.49 0.31',
+    M = 58;
+  let c = `${ACC} rg 0 836 595 6 re f\n`,
     y = 640;
   const say = (t, x, yy, s, f = 'R', col = INK) =>
     (c += `BT /${f} ${s} Tf ${col} rg ${n2(x)} ${n2(yy)} Td (${bare(t)}) Tj ET\n`);
   c +=
     `${INK} rg ` +
     draw(G.posts, M - 1.8, 800, 34 / 58) +
-    `${MUR} rg ` +
+    `${ACC} rg ` +
     draw(G.beacon, M - 1.8, 800, 34 / 58);
-  c += `${INK} rg ` + draw(S.a, M + 34 + 30 * k, 798, k) + `${MUR} rg ` + draw(S.b, M + 34 + 30 * k, 798, k);
-  say(`Receipt ${p.id || ''}`, M, 706, 13, 'B', MUR);
+  say('Halisi Rent', M + 44, 778, 15, 'B');
+  say(`Receipt ${p.id || ''}`, M, 706, 13, 'B', ACC);
   say(ksh(p.amt), M, 662, 40, 'B');
   for (const [a, b] of receiptRows(p)) {
     y -= 30;
@@ -389,7 +386,7 @@ export const csv = () => {
   return (
     '\ufeff' +
     [
-      ['Receipt', 'Date', 'Door', 'Tenant', 'Amount KSh', 'Paid by', 'Code'],
+      ['Receipt', 'Date', 'Home', 'Tenant', 'Amount KSh', 'Paid by', 'Code'],
       ...state().pays.map((p) => [p.id, p.at, p.unit, p.who, p.amt, p.how, p.ref]),
     ]
       .map((r) => r.map(cell).join(','))

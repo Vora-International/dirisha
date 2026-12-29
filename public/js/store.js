@@ -89,6 +89,16 @@ export function units(floors, per, blank, kind) {
     }
   return u;
 }
+// a new building: homes 1, 2, 3. Each can be renamed when its tenant is added
+export const homes = (k) =>
+  Array.from({ length: k }, (_, i) => ({
+    id: String(i + 1),
+    tenant: '',
+    phone: '',
+    rent: 0,
+    paid: 0,
+    arr: 0,
+  }));
 const n = (v) => typeof v === 'number' && isFinite(v) && v >= 0,
   t = (v) => typeof v === 'string';
 // A saved or restored file must have the right shape, or it is refused.
@@ -108,7 +118,6 @@ export const valid = (s) =>
   s.msgs.every((x) => x && t(x.to) && t(x.text) && t(x.at)) &&
   s.pays.every((x) => x && t(x.unit) && t(x.who) && n(x.amt) && t(x.at));
 const fill = (s) => {
-  if (s.kind !== 'houses') s.kind = 'flats';
   // buildings saved before repairs, papers and months existed
   for (const k of ['claims', 'repairs', 'papers', 'months']) if (!Array.isArray(s[k])) s[k] = [];
   s.claims = s.claims.filter((c) => c && t(c.id) && t(c.unit) && n(c.amt));
@@ -183,6 +192,20 @@ export const pay = (u, amt, { how = 'M-Pesa', ref = '' } = {}) => {
     s.pays.unshift(p);
   });
   return p;
+};
+// takes a payment out again, and gives back a function that restores it
+export const unpay = (p) => {
+  const was = S.pays.slice(),
+    u = S.units.find((q) => q.id === p.unit && q.tenant === p.who);
+  change((s) => {
+    s.pays = s.pays.filter((q) => q !== p);
+    if (u) u.paid = Math.max(0, u.paid - p.amt);
+  });
+  return () =>
+    change((s) => {
+      s.pays = was;
+      if (u) u.paid += p.amt;
+    });
 };
 export function replace(s) {
   S = fill(s);
