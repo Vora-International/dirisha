@@ -115,7 +115,7 @@ dots=''.join(f'<i{" class=on" if i not in(3,7,11) else ""}></i>' for i in range(
 P['index']=page('index','Dirisha | Rent software for landlords in Kenya','Rent, water and electricity on one bill. See which homes have paid and send the receipt on WhatsApp. For landlords in Kenya.',f'''
 <section class="stage" aria-label="Dirisha" style-pad><div>
 <div class="word">{WORD}</div>
-<picture><source media="(max-width:700px)" srcset="{{img/block-m.webp}}"><img class="block" src="{{img/block.webp}}" width="1872" height="1018" alt="A cream apartment block with fifteen windows under a clear blue sky" fetchpriority="high"></picture>
+<picture><source type="image/avif" media="(max-width:700px)" srcset="{{img/block-m.avif}}"><source type="image/avif" srcset="{{img/block.avif}}"><source media="(max-width:700px)" srcset="{{img/block-m.webp}}"><img class="block" src="{{img/block.webp}}" width="1872" height="1018" alt="A cream apartment block with fifteen windows under a clear blue sky" fetchpriority="high"></picture>
 <div class="card lead" data-lead><h1>Know who has paid the rent.</h1><p>Rent, water and electricity for every home, on one bill and in one list on your phone.</p>{btn('Ask for early access','{/contact}')}</div>
 <div class="card month num" aria-hidden="true"><p><b>Home B2</b><span>Paid</span></p>{img('b2','The lit window of home B2 at night',640,545)}<dl><div><dt>Rent</dt><dd>18,500</dd></div><div><dt>Water, 6 units</dt><dd>900</dd></div><div><dt>Electricity, 42 units</dt><dd>1,176</dd></div><div><dt>January</dt><dd>KSh 20,576</dd></div></dl></div>
 </div></section>
@@ -133,7 +133,7 @@ P['index']=page('index','Dirisha | Rent software for landlords in Kenya','Rent, 
 'Website for Dirisha, rent software for landlords in Kenya. The name stands behind a cream apartment block under a blue sky. Below, the same block at night, where each window is a home and lights up when its rent is paid, a phone that turns meter readings into one bill, an invoice and a receipt, a rental tax slider and questions.')
 P['about']=page('about','About Dirisha | Rent software made in Nairobi','Dirisha is rent software for landlords in Kenya. Why it is called window, and how we work.',f'''
 <section class="top"><h1>Dirisha means window.</h1><p>You look through it and see your building as it is today: which homes have paid, and which are due.</p></section>
-<section class="wide">{img('view','An open window with a white curtain, and jacaranda trees, roofs and water tanks outside',1536,1024,'fetchpriority=high')}</section>
+<section class="wide">{img('view','An open window with a white curtain, and jacaranda trees, roofs and water tanks outside',1536,1024,'fetchpriority=high srcset="{img/view-900.webp} 900w, {img/view.webp} 1536w" sizes="100vw"')}</section>
 <section class="gap"><p class="say">A landlord with twenty homes gets twenty payments, on twenty different days, from numbers that do not match the names. <em>By the tenth it is hard to say who is left. That is the job Dirisha takes over.</em></p></section>
 <section class="ways" aria-label="How we work">
 <div class="way w1">{img('table','A notebook, a cup of tea, glasses and door keys on a sunny wooden table',1536,1024)}<div><h2>Your money stays yours.</h2><p>Rent goes straight to your own paybill, till or bank. It does not pass through us.</p></div></div>
@@ -141,7 +141,7 @@ P['about']=page('about','About Dirisha | Rent software made in Nairobi','Dirisha
 <div class="way w3">{img('gate','A green gate standing half open in the morning sun, with bougainvillea on the wall',1536,1024)}<div><h2>We open one gate at a time.</h2><p>A few landlords first, on real buildings. A new part is added when the one before it works.</p></div></div>
 </section><section class="air"></section>''','{/about}','plain')
 P['questions']=page('questions','Rent software questions from landlords | Dirisha','Where the rent goes, how water and electricity are billed, what works at opening, what tenants need, and who can see your list.',f'''
-<section class="ask"><div class="side"><h1>Questions</h1><p>If yours is not here, write to us on WhatsApp at <a href="{WA}" target="_blank" rel="noopener">{TEL}</a>.</p>{img('walk','A sunlit walkway with a row of wooden doors in a cream apartment block',1536,1024,'fetchpriority=high')}</div><div>{qa(QA)}</div></section>''','{/questions}','plain',[{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":a,"acceptedAnswer":{"@type":"Answer","text":b}} for a,b in QA]}])
+<section class="ask"><div class="side"><h1>Questions</h1><p>If yours is not here, write to us on WhatsApp at <a href="{WA}" target="_blank" rel="noopener">{TEL}</a>.</p>{img('walk','A sunlit walkway with a row of wooden doors in a cream apartment block',1536,1024,'fetchpriority=high srcset="{img/walk-900.webp} 900w, {img/walk.webp} 1536w" sizes="(max-width:860px) 100vw, 40vw"')}</div><div>{qa(QA)}</div></section>''','{/questions}','plain',[{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":a,"acceptedAnswer":{"@type":"Answer","text":b}} for a,b in QA]}])
 P['contact']=page('contact','Early access | Dirisha','Ask for early access to Dirisha. Tell us where your building is and how many homes it has.',f'''
 <section class="talk"><div><h1>Ask for early access</h1><p>Four short answers. We write back on WhatsApp.</p><form class="f" id="talk" novalidate>
 <div class="fld"><label for="name">Your name</label><input id="name" name="name" maxlength="80" autocomplete="name" placeholder="Grace Wanjiku" required aria-describedby="e-name"><p class="bad" id="e-name"></p></div><div class="fld"><label for="phone">Your WhatsApp number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0712 345 678" required aria-describedby="e-phone"><p class="bad" id="e-phone"></p></div><div class="fld"><label for="where">Where is the building?</label><input id="where" name="where" maxlength="120" autocomplete="address-level2" placeholder="Ongata Rongai" required aria-describedby="e-where"><p class="bad" id="e-where"></p></div><div class="fld"><label for="homes">How many homes?</label><input id="homes" name="homes" inputmode="numeric" type="number" min="1" max="5000" placeholder="15" required aria-describedby="e-homes"><p class="bad" id="e-homes"></p></div>
@@ -227,7 +227,7 @@ def build(out,live):
         return ('/' if live else '')+t+(f'?v={H}' if live and t in('site.css','site.js') else '')
     for k,v in P.items():
         for a,b in FIX.items(): v=v.replace(a,b)
-        v=re.sub(r'\{(/[a-z\-]*|[\w/\-]+\.(?:webp|png|svg|css|js|woff2|webmanifest))\}',link,v)
+        v=re.sub(r'\{(/[a-z\-]*|[\w/\-]+\.(?:avif|webp|png|svg|css|js|woff2|webmanifest))\}',link,v)
         if not live: v=v.replace('<meta name="viewport"','<meta name="robots" content="noindex"><meta name="viewport"')
         assert '{/' not in v and ' style-' not in v,k; open(f'{out}/{k}.html','w').write(v)
     open(out+'/icon.svg','w').write(L.icon(bg='#ffffff',ink='#111111',lamp='#FFC533'))

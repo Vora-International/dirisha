@@ -13,3 +13,6 @@ i=Image.open('img/lit.webp').convert('RGB'); w,h=i.size; i.crop((int(w*.245),int
 # smaller copies for phones
 for f in('noon','night'): Image.open(f'img/{f}.webp').resize((900,507),Image.LANCZOS).save(f'img/{f}-900.webp',quality=80,method=6)
 for f in('water','power'): Image.open(f'img/{f}.webp').convert('RGB').resize((520,411),Image.LANCZOS).save(f'img/{f}.webp',quality=74,method=6)
+# lighter copies: AVIF for the front page house (WebP stays for older phones), 900 wide for phones on the inside pages
+for f,q in(('block-m',52),('block',58)): Image.open(f'img/{f}.webp').save(f'img/{f}.avif',quality=q,speed=2)
+for f in('view','walk'): Image.open(f'img/{f}.webp').resize((900,600),Image.LANCZOS).save(f'img/{f}-900.webp',quality=74,method=6)
