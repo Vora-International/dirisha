@@ -439,4 +439,4 @@ footer{padding:clamp(56px,6vw,96px) var(--x) 0;overflow:hidden}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .done h2{font-size:clamp(30px,3vw,46px);font-weight:500;letter-spacing:-.04em;line-height:1.1}.done p{margin:14px 0 22px}.talk .failed{margin:16px 0 4px;color:var(--ink)}.talk .failed a{font-weight:500}.btn[aria-busy=true]{opacity:.6;pointer-events:none}
 .docs .till .pay{margin-bottom:20px}@media(max-width:359px){.till .facts,.till .pay,.till .who,.doc .facts,.doc .who{font-size:12px}.doc .facts small,.doc th{font-size:11px}.doc::before{font-size:60px}.docs .doc .stamp{left:auto;right:33%;padding:2px 4px;bottom:26px}.docs .doc .stamp em{font-size:9px}.docs .doc .all{font-size:16px}.docs .doc .stamp i{font-size:16px}.stamp em{font-size:10px}}
-@media(max-width:1400px){.doc{aspect-ratio:auto}}
+@media(max-width:1520px){.doc{aspect-ratio:auto}}

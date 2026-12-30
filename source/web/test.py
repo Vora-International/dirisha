@@ -119,7 +119,7 @@ with sync_playwright() as p:
         x=C.new_context(viewport=dict(width=390,height=844)); x.add_init_script(scr); q=x.new_page(); q.goto(U+'/'); v=q.evaluate("getComputedStyle(document.querySelector('.phone')).transform"); T('phone on '+n_,(v=='none')==flat,v)
         for i in range(4): q.evaluate("i=>{const r=document.querySelector('.run');scrollTo({top:r.offsetTop+(i+.5)/4*(r.offsetHeight-innerHeight),behavior:'instant'})}",i); q.wait_for_timeout(200); T(f'phone step {i} on {n_}',q.locator('.phone').get_attribute('data-s')==str(i))
         x.close()
-    for w in(320,360,390,540,600,768,900,1024,1100,1200,1290,1310,1390,1405,1440,1920,2560):
+    for w in(320,360,390,540,600,768,900,1024,1100,1200,1290,1310,1390,1405,1440,1510,1530,1920,2560):
         x=C.new_page(viewport=dict(width=w,height=900)); x.goto(U+'/'); v=x.evaluate("""()=>{const o=[];for(const d of document.querySelectorAll('.doc')){const b=d.getBoundingClientRect();if(!getComputedStyle(d,'::before').content.includes('SAMPLE'))o.push('no sample mark');for(const e of d.querySelectorAll('p,td,th,svg,strong')){const r=e.getBoundingClientRect();if(r.right>b.right+1||r.bottom>b.bottom-10||r.left<b.left-1)o.push('out '+e.textContent.slice(0,20))}}
         const s=document.querySelector('.stamp').getBoundingClientRect();for(const e of document.querySelectorAll('.till .sum p,.till td')){const k=document.createRange();for(const n of e.childNodes){k.selectNodeContents(n);const r=k.getBoundingClientRect();if(r.width&&r.left<s.right-3&&r.right>s.left+3&&r.top<s.bottom-3&&r.bottom>s.top+3)o.push('stamp over '+n.textContent)}}return o}"""); T(f'papers fit {w}',not v,v); x.close()
     for u in PG[:-1]:
