@@ -52,6 +52,17 @@ with sync_playwright() as p:
         was='on' in b.get_attribute('class').split(); g.locator('#s-go').click(); now='on' in b.get_attribute('class').split(); T('toggle '+lab,was!=now); T('count',g.locator('#n').inner_text()==f"{g.locator('.win.on').count()} of 15")
         st=g.locator('#s-state').inner_text(); T('state',('Paid' in st)==now); g.locator('#s-go').click()
     T('back to 12',g.locator('#n').inner_text()=='12 of 15' and '229,500' in g.locator('#sum').inner_text())
+    # one bill: the phone follows the scroll, the sums are right, and tapping works too
+    for i,(w,k) in enumerate((('Readings','08:10'),('20,576','08:11'),('Mercy Achieng','08:20'),('Paid','08:24'))):
+        g.evaluate(f"const r=document.querySelector('.run');scrollTo(0,r.offsetTop+({i}+.5)/4*(r.offsetHeight-innerHeight))"); g.wait_for_timeout(1300); T(f'phone step {i}',g.locator(f'.scr[data-i="{i}"]').is_visible() and w in g.locator(f'.scr[data-i="{i}"]').inner_text() and g.locator('#clock').inner_text()==k and g.locator('.beat[aria-pressed=true]').count()==1,g.locator('#clock').inner_text())
+        v=g.evaluate(f"(()=>{{const s=document.querySelector('.scr[data-i=\"{i}\"]');return s.scrollHeight-s.clientHeight}})()"); T(f'phone screen {i} fits',v<=1,v)
+    g.locator('.beat').nth(0).click(); g.wait_for_timeout(1500); T('tap a line',g.locator('.phone').get_attribute('data-s')=='0'); T('sums',18500+6*150+42*28==20576 and 482-476==6 and 1936-1894==42)
+    for w,h in((390,844),(360,640),(768,1024),(1024,768),(1920,950)):
+        z=C.new_page(viewport=dict(width=w,height=h)); z.goto(U+'/')
+        for i in range(4):
+            z.evaluate(f"const r=document.querySelector('.run');scrollTo(0,r.offsetTop+({i}+.5)/4*(r.offsetHeight-innerHeight))"); z.wait_for_timeout(900); v=z.evaluate("(()=>{const p=document.querySelector('.phone').getBoundingClientRect(),b=document.querySelector('.beat[aria-pressed=true]').getBoundingClientRect(),s=document.querySelector('.phone[data-s]').dataset.s,q=document.querySelector(`.scr[data-i=\"${s}\"]`);return [p.top>=70,p.bottom<=innerHeight,b.bottom<=innerHeight,b.top>=p.bottom||b.right<=p.left,q.scrollHeight-q.clientHeight<=1]})()"); T(f'phone fits {w}x{h} {i}',all(v),v)
+        z.close()
+    q=C.new_context(viewport=dict(width=390,height=844),reduced_motion='reduce').new_page(); q.goto(U+'/'); q.locator('.beat').nth(3).click(); T('calm motion: tap works',q.locator('.scr[data-i="3"]').is_visible()); q.context.close()
     # what comes next: one row open at a time, each with its own picture of the screen
     for i in range(4):
         d=g.locator('.folds details').nth(i); d.scroll_into_view_if_needed()

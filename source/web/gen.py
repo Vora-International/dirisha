@@ -14,7 +14,7 @@ def page(slug,title,desc,main,cur='',cls='',ld=None,search='',call=True,og='og.p
     path='/' if slug=='index' else '/'+slug
     act=lambda h:' aria-current="page"' if h==cur else ''
     links=''.join(f'<a href="{h}"{act(h)}>{t}</a>' for t,h in NAV)
-    org={"@context":"https://schema.org","@type":"Organization","name":"Dirisha","url":URL+"/","logo":URL+"/icon-512.png","telephone":"+254789979124","areaServed":"KE","address":{"@type":"PostalAddress","addressLocality":"Nairobi","addressCountry":"KE"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+254789979124","areaServed":"KE"},"parentOrganization":{"@type":"Organization","name":"Vora International","url":"https://vorainternational.com"}}
+    org={"@context":"https://schema.org","@type":"Organization","name":"Dirisha","url":URL+"/","logo":URL+"/icon-512.png","telephone":"+254789979124","areaServed":"KE","address":{"@type":"PostalAddress","addressLocality":"Nairobi","addressCountry":"KE"},"contactPoint":{"@type":"ContactPoint","contactType":"customer support","telephone":"+254789979124","areaServed":"KE"}}
     lds=[org]+(ld or [])
     C='''<section class="call show" aria-labelledby="call"><div><h2 id="call">We are opening with a few landlords first.</h2><p>Tell us where your building is and how many homes it has. We will write back on WhatsApp.</p>'''+btn('Ask for early access','{/contact}')+'</div>'+(img('model','A small white model of an apartment block with warm yellow light in some windows') if slug=='index' else img('dusk','Balconies with plants and washing in the evening, warm light behind the curtains',1536,1024))+'</section>' if call else ''
     if slug!='index': C=C.replace('class="call show"','class="call eve show"')
@@ -48,16 +48,17 @@ def page(slug,title,desc,main,cur='',cls='',ld=None,search='',call=True,og='og.p
 <div><h2>Dirisha</h2><ul>{''.join(f'<li><a href="{h}">{t}</a></li>' for t,h in NAV)}</ul></div>
 <div><h2>Legal</h2><ul>{''.join(f'<li><a href="{{/{h}}}">{t}</a></li>' for t,h in LEGAL)}<li><button type="button" data-ck>Cookie choice</button></li></ul></div>
 <div><h2>Talk to us</h2><ul><li><a href="{{/contact}}">Early access</a></li><li><a href="{WA}" target="_blank" rel="noopener">WhatsApp</a></li><li><a href="tel:+254789979124">{TEL}</a></li></ul></div></div>
-<div class="base"><span>© 2026 Dirisha. <a href="https://vorainternational.com" target="_blank" rel="noopener">Made by Vora</a></span><span>Pictures made with AI. Names and amounts shown are samples.</span></div>
+<div class="base"><span>© 2026 Dirisha. <a href="https://vorainternational.com" target="_blank" rel="noopener">Made by Vora</a></span></div>
 <a class="big" href="#main" aria-label="Back to the top" tabindex="-1">{LOGO}</a></footer>
-<div class="ck away" hidden role="dialog" aria-labelledby="ckh"><h2 id="ckh">Your choice on cookies</h2>This site saves only this choice on your phone or computer. May we count visits when we start doing so? <a href="{{/cookies}}">Read more</a><div><button type="button" value="need">Only needed</button><button type="button" value="all">Allow counting</button></div></div>
+<div class="ck away" hidden role="dialog" aria-labelledby="ckh"><h2 id="ckh">Cookies</h2>We save only this choice. May we count visits? <a href="{{/cookies}}">Read more</a><div><button type="button" value="need">Only needed</button><button type="button" value="all">Allow counting</button></div></div>
 <script src="{{site.js}}" defer></script>
 </body>
 </html>'''
 # ------------------------------------------------------------------ words
 QA=[('Does the rent pass through Dirisha?','The rent goes from the tenant to your own paybill, till or bank account, the same way as today. Dirisha keeps the record of it.'),
-('What can I do when Dirisha opens?','Add your homes and tenants, mark a rent as paid, and send the receipt. Matching M-Pesa payments, reminders, repairs and the tax figure come after that, one at a time.'),
-('Do my tenants need an app?','Tenants get their receipt on WhatsApp. They have nothing to install.'),
+('What can I do when Dirisha opens?','Add your homes and tenants, enter the water and electricity readings, send one invoice for everything, mark it as paid and send the receipt. Matching payments, reminders, repairs and the tax figure come after that, one at a time.'),
+('How are water and electricity worked out?','You or your caretaker enter the reading for each home, with a photo of the meter. Dirisha takes away last month’s reading and multiplies the units by the price you set.'),
+('Do my tenants need an app?','Tenants get their invoice and receipt on WhatsApp. They have nothing to install.'),
 ('How many homes do I need?','One is enough. The first version suits a landlord or caretaker with up to about a hundred homes.'),
 ('What will it cost?','The price is set before opening and will be on this page. Asking for early access is free.'),
 ('Who can see my list?','You, and the people you add, such as a caretaker. A tenant sees only their own home and receipts.'),
@@ -67,7 +68,21 @@ qa=lambda q:''.join(f'<details><summary>{a}</summary><p>{b}</p></details>' for a
 SZ={'pad':(1024,800),'homes':(1100,720)}
 AL={'pad':'A rent receipt for KSh 18,500 on a pad of paper','homes':'The top floor of a cream apartment block in the morning sun','tag':'A brass door key with a yellow tag marked B2','receipt':'A rent receipt for KSh 18,500 on a pad of paper, beside two black pens','house':'A small white clay house with a yellow doorway','phone':'A phone showing the January rent list, beside a key with a yellow tag','key':'A brass door key with a yellow leather tag'}
 P={}
-WIN='<img src="{img/window.webp}" width="176" height="162" alt="" loading="lazy" decoding="async">'
+PIC=lambda n,w,h,c='':f'<img class="pic-in" src="{{img/{n}.webp}}" width="{w}" height="{h}" alt="" loading="lazy" decoding="async">'
+BEATS=[('Read the meter.','Enter the number for water and electricity. Add a photo, so nobody has to argue about it later.'),
+('The bill writes itself.','Last month is taken away, your price is added, and rent joins them on one page.'),
+('Send it once.','Rent, water and electricity reach the tenant in one message on WhatsApp.'),
+('Paid. Receipt done.','The window lights up, the month adds up, and the receipt is on its way.')]
+def meter(n,t,a,b,u): return f'<div class="mt"><div class="shot">{PIC(n,760,600)}</div><div class="mr"><p>{t}<small>Last month {a}</small></p><strong>{b}</strong></div><p class="mu">{u}</p></div>'
+SCREENS=['<header><small>Home B2</small><h4>Readings</h4></header>'+meter('water','Water','476','482','6 units used')+meter('power','Electricity','1,894','1,936','42 units used')+'<b class="go">Make the bill</b>',
+'<header><small>Home B2, January</small><h4 class="sum">KSh <span id="run-n">20,576</span></h4></header><dl><div><dt>Rent</dt><dd>18,500</dd></div><div><dt>Water<small>6 units at 150</small></dt><dd>900</dd></div><div><dt>Electricity<small>42 units at 28</small></dt><dd>1,176</dd></div><div class="tot"><dt>Total</dt><dd>20,576</dd></div></dl><div class="uses"><p>Water used<small>Units each month</small></p><div class="bars"><i class="u5">5<small>Oct</small></i><i class="u7">7<small>Nov</small></i><i class="u6">6<small>Dec</small></i><i class="u6 now">6<small>Jan</small></i></div></div><b class="go">Send to Mercy</b>',
+'<header class="chat"><span class="face">MA</span><h4>Mercy Achieng<small>Home B2</small></h4></header><div class="talkbox"><div class="msg">Hello Mercy, your bill for January is ready. It is KSh 20,576 and is due on 5 January.<small>08:12</small></div><div class="msg file"><div class="mini">'+LOGO+'<b>KSh 20,576</b><span>Rent<em>18,500</em></span><span>Water<em>900</em></span><span>Electricity<em>1,176</em></span></div><p>Invoice B2 January<small>PDF</small></p></div><div class="msg in">Thank you, paying now.<small>08:20</small></div></div>',
+'<div class="glow">'+"{PIC('b2',640,545)}"+'</div><header><small>Home B2</small><h4>Paid</h4></header><dl><div><dt>Amount</dt><dd>KSh 20,576</dd></div><div><dt>When</dt><dd>3 January, 08:24</dd></div><div><dt>How</dt><dd>M-Pesa</dd></div><div><dt>Receipt</dt><dd>0148, sent</dd></div></dl><div class="month2"><p>January<small>12 of 15 paid</small></p>'+PIC('january',720,405)+'</div>']
+SCREENS[3]=SCREENS[3].replace("{PIC('b2',640,545)}",PIC('b2',640,545))
+ONE='<section class="one" id="one-bill"><div class="hail show"><h2>Rent, water and electricity.<br><em>One bill.</em></h2><p>The caretaker reads the meters once. Every home gets one clear invoice, and one receipt when it is paid.</p></div><div class="run"><div class="stage2"><div class="beats">'+''.join(f'<button type="button" class="beat" aria-pressed="{"true" if i==0 else "false"}"><strong>{t}</strong><span>{d}</span></button>' for i,(t,d) in enumerate(BEATS))+'</div><div class="phone" data-s="0" aria-hidden="true"><div class="glass num"><div class="bar2"><span id="clock">08:10</span><i class="sig"><b></b><b></b><b></b><b></b></i></div>'+''.join(f'<div class="scr" data-i="{i}">{x}</div>' for i,x in enumerate(SCREENS))+'</div></div></div></div></section>'
+def doc(kind,no,rows,foot,end): return f'<div class="doc num" aria-hidden="true"><div class="dh">{LOGO}<span>{kind} {no}</span></div><p class="dt">KSh 20,576</p><div class="who"><p><small>For</small>Mercy Achieng, home B2</p><p><small>{foot[0]}</small>{foot[1]}</p></div><table><tbody>'+''.join(f'<tr><td>{a}<small>{b}</small></td><td>{c}</td></tr>' for a,b,c in rows)+f'</tbody></table>{end}</div>'
+DOCS='<div class="two docs"><div class="tile show"><div><h3>An invoice they can check</h3><p>Every reading and every price is on the page.</p></div>'+doc('Invoice','0148',[('Rent','January 2027','18,500'),('Water','476 to 482, 6 units at 150','900'),('Electricity','1,894 to 1,936, 42 units at 28','1,176')],('Due','5 January 2027'),'<p class="end"><span>Paybill account</span><b>B2</b></p>')+'</div><div class="tile dark show"><div><h3>A receipt that ends the question</h3><p>Sent the moment you mark it as paid. You keep the copy.</p></div>'+doc('Receipt','0148',[('Rent','January 2027','18,500'),('Water','6 units','900'),('Electricity','42 units','1,176')],('Paid','3 January 2027, M-Pesa'),'<p class="end ok">'+PIC('window',176,162)+'<span>Paid in full</span><b>Balance 0</b></p>')+'</div></div>'
+WIN='<img class="pic-in" src="{img/window.webp}" width="176" height="162" alt="" loading="lazy" decoding="async">'
 TAP=img('tap','',900,675)
 # Payment names. Put a company's own logo file in src/pay (mpesa.svg, airtel-money.svg, card.svg, bank.svg) and it is used here; no file, plain name.
 PAY=[('mpesa','M-Pesa'),('airtel-money','Airtel Money'),('card','Card'),('bank','Bank')]
@@ -82,47 +97,46 @@ FOLD=[('Payments','Each payment finds the right home by its number. M-Pesa first
 ('Rental tax','The month’s figure for KRA, worked out from what came in.','<div class="note"><small>January, for KRA</small><b class="num">KSh 17,213</b><dl class="num"><div><dt>Rent received</dt><dd>KSh 229,500</dd></div><div><dt>Rate</dt><dd>7.5%</dd></div><div><dt>Pay by</dt><dd>20 February</dd></div></dl></div>')]
 folds='<div class="folds">'+''.join(f'<details name="next"{" open" if i==0 else ""}><summary>{t}</summary><div class="fold"><div><p>{d}</p>{pays if i==0 else ""}</div><div class="pane" aria-hidden="true">{v.replace("{WIN}",WIN).replace("{TAP}",TAP)}</div></div></details>' for i,(t,d,v) in enumerate(FOLD))+'</div>'
 dots=''.join(f'<i{" class=on" if i not in(3,7,11) else ""}></i>' for i in range(15))
-P['index']=page('index','Dirisha | Rent software for landlords in Kenya','See every home in one list: who has paid, who is due and what came in. Rent software for landlords in Kenya, opening soon.',f'''
+P['index']=page('index','Dirisha | Rent software for landlords in Kenya','Rent, water and electricity on one bill. See which homes have paid and send the receipt on WhatsApp. For landlords in Kenya.',f'''
 <section class="stage" aria-label="Dirisha" style-pad><div>
 <div class="word">{WORD}</div>
 <picture><source media="(max-width:700px)" srcset="{{img/block.webp}}"><img class="block" src="{{img/block.webp}}" width="1872" height="968" alt="A cream apartment block with fifteen windows under a clear blue sky" fetchpriority="high"></picture>
-<div class="card lead" data-lead><h1>Know who has paid the rent.</h1><p>Every home in one list on your phone. Who has paid, who is due, and what came in.</p>{btn('Ask for early access','{/contact}')}</div>
-<div class="card month" aria-hidden="true"><p><span>January</span><span class="num">12 of 15 paid</span></p>{img('january','',720,405).replace('loading=lazy','loading=lazy')}</div>
+<div class="card lead" data-lead><h1>Know who has paid the rent.</h1><p>Rent, water and electricity for every home, on one bill and in one list on your phone.</p>{btn('Ask for early access','{/contact}')}</div>
+<div class="card month num" aria-hidden="true"><p><b>Home B2</b><span>Paid</span></p>{img('b2','',640,545)}<dl><div><dt>Rent</dt><dd>18,500</dd></div><div><dt>Water, 6 units</dt><dd>900</dd></div><div><dt>Electricity, 42 units</dt><dd>1,176</dd></div><div><dt>January</dt><dd>KSh 20,576</dd></div></dl></div>
 </div></section>
 <section class="gap"><p class="say show">Most landlords keep rent in a notebook, a phone inbox and their own memory. <em>Dirisha puts it in one list, home by home, month by month.</em></p></section>
 <section class="night" id="january"><div class="head"><h2>Each window is a home.<br><em>Lit means the rent is in.</em></h2><p class="count num" aria-live="polite"><b id="n">12 of 15</b><span id="sum">homes paid</span></p></div>
 <div class="see"><div class="pic"><div id="house">{img('night','The same apartment block at night',1752,986)}<img class="noon p-noon" src="{{img/noon.webp}}" width="1752" height="986" alt="" loading="lazy" decoding="async"></div></div>
 <div class="slip" id="slip"><div class="sill" id="s-pic" aria-hidden="true"></div><small id="s-home">Home B2</small><strong class="num" id="s-sum">KSh 18,500</strong><dl class="num"><div><dt>Tenant</dt><dd id="s-who">Mercy Achieng</dd></div><div><dt>Rent for</dt><dd>January 2027</dd></div><div><dt>Due</dt><dd>5 January</dd></div><div><dt>Status</dt><dd id="s-state"><span>Paid 3 January</span></dd></div></dl><button type="button" id="s-go">Undo</button></div></div>
-<p class="key"><span>Tap a window to see the home.</span><span>Sample building</span></p></section>
-<section class="gap"><div class="head"><h2>What it does<br><em>from the first day</em></h2></div>
-<div class="two"><div class="tile t1 show">{img('phone',AL['phone'])}<div><h3>One list, always current</h3><p>Mark a rent as paid and the month adds itself up.</p></div></div>
-<div class="tile t2 show">{img('receipt',AL['receipt'])}<div><h3>A receipt for every payment</h3><p>It goes to the tenant on WhatsApp. You keep the copy.</p></div></div></div>
+<p class="key"><span>Tap a window to see the home.</span></p></section>
+{ONE}
+<section class="gap papers">{DOCS}
 <div class="next"><h3>And then,<br><em>one step at a time</em></h3>{folds}</div></section>
 <section class="tax" id="tax-tool"><form id="tax"><h2>What will KRA ask for?</h2><label for="amt">Rent you collect in a month</label><div class="amt num"><span>KSh</span><input id="amt" type="text" inputmode="numeric" autocomplete="off" maxlength="11" value="153,000" aria-describedby="hint"></div><p class="hint" id="hint">Type the amount, or slide.</p><input id="rent" type="range" aria-label="Rent you collect in a month, slider" min="10000" max="1400000" step="1000" value="153000">
 <div class="res num"><span id="t1">KRA, 7.5%<b>KSh 11,475</b></span><span id="t2">Stays with you<b>KSh 141,525</b></span></div><p class="fine">For homes let by a person or company resident in Kenya. <a href="https://www.kra.go.ke/images/publications/MRI-Brochure-2026_compressed.pdf" target="_blank" rel="noopener">KRA brochure for 2026</a></p></form><div>{img('house',AL['house'])}</div></section>
 <section class="gap qa"><h2>Questions<br><em>landlords ask</em></h2><div>{qa(QA[:5])}<a class="more" href="{{/questions}}">All questions</a></div></section>''','{/}','',[{"@context":"https://schema.org","@type":"WebSite","name":"Dirisha","url":URL+"/","inLanguage":"en-KE"}],
-'Website for Dirisha, rent software for landlords in Kenya, made by Vora. The name stands behind a cream apartment block under a blue sky. Below, the same block at night, where each window is a home and lights up when its rent is paid, a rental tax slider and questions.')
-P['about']=page('about','About Dirisha','Dirisha is rent software for landlords in Kenya, made by Vora in Nairobi. Why it is called window, and how we work.',f'''
+'Website for Dirisha, rent software for landlords in Kenya. The name stands behind a cream apartment block under a blue sky. Below, the same block at night, where each window is a home and lights up when its rent is paid, a phone that turns meter readings into one bill, an invoice and a receipt, a rental tax slider and questions.')
+P['about']=page('about','About Dirisha','Dirisha is rent software for landlords in Kenya. Why it is called window, and how we work.',f'''
 <section class="top"><h1>Dirisha means window.</h1><p>You look through it and see your building as it is today: which homes have paid, and which are due.</p></section>
 <section class="wide">{img('view','An open window with a white curtain, and jacaranda trees, roofs and water tanks outside',1536,1024,'fetchpriority=high')}</section>
 <section class="gap"><p class="say">A landlord with twenty homes gets twenty payments, on twenty different days, from numbers that do not match the names. <em>By the tenth it is hard to say who is left. That is the job Dirisha takes over.</em></p></section>
-<section><div class="head"><h2>How we work</h2></div><div class="steps">
-<div><h3>Your money stays yours</h3><p>Rent goes straight to your own paybill, till or bank. It does not pass through us.</p></div>
-<div><h3>Your tenants’ details are kept for one purpose</h3><p>They run the rent list and the receipts. We do not sell them or use them for advertising.</p></div>
-<div><h3>We open slowly</h3><p>A few landlords first, on real buildings. A new part is added when the one before it works.</p></div></div></section>
-<section class="gap qa"><h2>Made by Vora</h2><div class="prose" style-flat><p>Vora is a software company in Nairobi. It also makes <a href="https://halisi.vorainternational.com" target="_blank" rel="noopener">Halisi Spaces</a>, where businesses find offices, shops and godowns to rent.</p><p>Dirisha is for the other side of the building: the homes, the people in them, and the first week of every month.</p><p><a href="https://vorainternational.com" target="_blank" rel="noopener">Visit Vora</a></p></div></section>''','{/about}','plain')
+<section class="ways" aria-label="How we work">
+<div class="way w1">{img('table','A notebook, a cup of tea, glasses and door keys on a sunny wooden table',1536,1024)}<div><h2>Your money stays yours.</h2><p>Rent goes straight to your own paybill, till or bank. It does not pass through us.</p></div></div>
+<div class="way w2">{img('drawers','An old wooden cabinet with a key in one drawer',1536,1024)}<div><h2>Your tenants’ details stay in one drawer.</h2><p>They run the bills and the receipts. We do not sell them or use them for advertising.</p></div></div>
+<div class="way w3">{img('gate','A green gate standing half open in the morning sun, with bougainvillea on the wall',1536,1024)}<div><h2>We open one gate at a time.</h2><p>A few landlords first, on real buildings. A new part is added when the one before it works.</p></div></div>
+</section><section class="air"></section>''','{/about}','plain')
 P['questions']=page('questions','Questions | Dirisha','Where the rent goes, what works at opening, what tenants need, and who can see your list.',f'''
-<section class="top"><h1>Questions</h1><p>If yours is not here, write to us on WhatsApp at <a href="{WA}" target="_blank" rel="noopener">{TEL}</a>.</p></section><section class="wide">{img('walk','A sunlit walkway with a row of wooden doors in a cream apartment block',1536,1024,'fetchpriority=high')}</section><section style-foot><div style-mid>{qa(QA)}</div></section>''','{/questions}','plain',[{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":a,"acceptedAnswer":{"@type":"Answer","text":b}} for a,b in QA]}])
+<section class="ask"><div class="side"><h1>Questions</h1><p>If yours is not here, write to us on WhatsApp at <a href="{WA}" target="_blank" rel="noopener">{TEL}</a>.</p>{img('walk','A sunlit walkway with a row of wooden doors in a cream apartment block',1536,1024,'fetchpriority=high')}</div><div>{qa(QA)}</div></section>''','{/questions}','plain',[{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":a,"acceptedAnswer":{"@type":"Answer","text":b}} for a,b in QA]}])
 P['contact']=page('contact','Early access | Dirisha','Ask for early access to Dirisha. Tell us where your building is and how many homes it has.',f'''
 <section class="talk"><div><h1>Ask for early access</h1><p>Fill this in and your message opens in WhatsApp, ready to send.</p><form class="f" id="talk" novalidate>
 <div class="fld"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" placeholder="Grace Wanjiku" required aria-describedby="e-name"><p class="bad" id="e-name"></p></div><div class="fld"><label for="where">Where is the building?</label><input id="where" name="where" autocomplete="address-level2" placeholder="Ongata Rongai" required aria-describedby="e-where"><p class="bad" id="e-where"></p></div><div class="fld"><label for="homes">How many homes?</label><input id="homes" name="homes" inputmode="numeric" type="number" min="1" max="5000" placeholder="15" required aria-describedby="e-homes"><p class="bad" id="e-homes"></p></div>
 <div class="fld yes"><input id="yes" name="yes" type="checkbox" required aria-describedby="e-yes"><label for="yes">Dirisha may use these details to answer me.</label><a href="{{/privacy}}">Privacy</a><p class="bad" id="e-yes"></p></div>
-<button class="btn" type="submit">Open WhatsApp<i>{AR}{AR}</i></button><p>Or call <a href="tel:+254789979124">{TEL}</a>. This page does not store what you type.</p><p>Dirisha is made by Vora International, Nairobi, Kenya.</p></form><a id="send" hidden target="_blank" rel="noopener" href="{WA}">Send</a></div><div class="tile">{img('keys','Brass door keys on a wooden board in the afternoon sun, three hooks empty',1024,1536,'fetchpriority=high')}</div></section>''','{/contact}','plain',call=False)
+<button class="btn" type="submit">Open WhatsApp<i>{AR}{AR}</i></button><p>Or call <a href="tel:+254789979124">{TEL}</a>. This page does not store what you type.</p></form><a id="send" hidden target="_blank" rel="noopener" href="{WA}">Send</a></div><div class="tile">{img('keys','Brass door keys on a wooden board in the afternoon sun, three hooks empty',1024,1536,'fetchpriority=high')}</div></section>''','{/contact}','plain',call=False)
 # ------------------------------------------------------------------ legal
 def legal(slug,title,desc,intro,parts):
     ids=[re.sub(r'[^a-z]+','-',t.lower()).strip('-') for t,_ in parts]
     return page(slug,title+' | Dirisha',desc,f'''<section class="top"><h1>{title}</h1><p>{intro}</p><nav class="tabs" aria-label="Legal pages">{''.join(f'<a href="{{/{h}}}"{" aria-current=page" if h==slug else ""}>{t}</a>' for t,h in LEGAL)}</nav></section>
-<section class="legal"><nav class="toc" aria-label="On this page"><ul>{''.join(f'<li><a href="#{i}">{t}</a></li>' for i,(t,_) in zip(ids,parts))}</ul></nav><div class="prose"><p class="draft">Draft of {DAY}. An advocate confirms the final wording before Dirisha opens.</p>{''.join(f'<h2 id="{i}">{t}</h2>{b}' for i,(t,b) in zip(ids,parts))}</div></section>''','','plain',call=False)
+<section class="legal"><nav class="toc" aria-label="On this page"><ul>{''.join(f'<li><a href="#{i}">{t}</a></li>' for i,(t,_) in zip(ids,parts))}</ul></nav><div class="prose">{''.join(f'<h2 id="{i}">{t}</h2>{b}' for i,(t,b) in zip(ids,parts))}</div></section>''','','plain',call=False)
 CONT=f'<p>Write or call on <a href="{WA}" target="_blank" rel="noopener">{TEL}</a>. Dirisha is made by Vora International, Nairobi, Kenya.</p>'
 P['privacy']=legal('privacy','Privacy','What Dirisha collects, why, how long it is kept, and your rights under Kenyan law.','What we hold about you, why we hold it, and what you can ask us to do with it.',[
 ('In short','<ul><li>This website does not store what you type. The early access form opens your own WhatsApp.</li><li>We do not sell personal details.</li><li>You can ask to see, correct or delete what we hold.</li></ul>'),
@@ -135,17 +149,19 @@ P['privacy']=legal('privacy','Privacy','What Dirisha collects, why, how long it 
 ('Your rights','<p>You can ask us to show you what we hold, correct it, delete it, stop using it, or give you a copy to take elsewhere. We answer without charge.</p><p>If you are unhappy with our answer, you can complain to the <a href="https://www.odpc.go.ke/" target="_blank" rel="noopener">Office of the Data Protection Commissioner</a>.</p>'),
 ('Contact',CONT)])
 P['terms']=legal('terms','Terms','The agreement between you and Dirisha: what we provide, what we ask of you, and how either side can end it.','The agreement between you and us. It starts when you open an account.',[
-('What Dirisha is','<p>Dirisha is software for keeping a rent list, marking payments and making receipts. We are not your agent, your bank or your advocate, and we are not part of the agreement between you and your tenant.</p>'),
+('What Dirisha is','<p>Dirisha is software for keeping a rent list, recording water and electricity, and making invoices and receipts. We are not your agent, your bank or your advocate, and we are not part of the agreement between you and your tenant.</p>'),
 ('Your account','<p>You must be 18 or older and have the right to manage the homes you add. Keep your sign-in details to yourself. If you add a caretaker or agent, you are responsible for what they do in your account.</p>'),
 ('Rent money','<p>Rent is paid straight to your own paybill, till or bank account. It does not pass through Dirisha and we never hold it. Your list shows what you mark, or what your payment provider tells us. Check it against your statement.</p>'),
 ('Your tenants','<p>Add only the details you need to manage the home. Tell your tenants that you use Dirisha. Use reminders and records fairly and within the law.</p>'),
+('Water and electricity','<p>Dirisha works out each bill from the readings and the price you enter. You set the price, and you make sure it follows the rules that apply to you. Check a reading before you send the bill.</p>'),
 ('Tax figures','<p>Tax figures in Dirisha and on this website are worked out from the amounts you enter. They help you prepare. You remain responsible for what you file with KRA.</p>'),
 ('Price and payment','<p>Prices are shown before you pay. If a price changes, we tell you at least 30 days before, and you can leave before it starts. Wrong charges are explained under <a href="{/refunds}">Refunds</a>.</p>'),
 ('Early access','<p>During early access some parts are new and may change. Keep your own copy of important records in that time. We tell you before early access ends.</p>'),
+('This website','<p>The pictures on this website are made with AI. The homes, names and amounts in them are examples.</p>'),
 ('Your records','<p>Your list, receipts and documents belong to you. You can ask for a copy at any time. The software, name and design belong to Vora International.</p>'),
 ('Fair use','<p>Do not use Dirisha to break the law, to harass anyone, to look into other people’s accounts, or to damage the service.</p>'),
 ('Ending the agreement','<p>You can close your account at any time. We can close it with 30 days’ notice, or at once if it is used to break the law or to harm others. After closing, you have 30 days to take a copy of your records.</p>'),
-('Our responsibility','<p>We take care to keep Dirisha running and correct, but no software is free of faults. What we owe you if something goes wrong, and its limit, is set by our advocate in the final version. Nothing here removes rights you have under Kenyan law.</p>'),
+('Our responsibility','<p>We take care to keep Dirisha running and correct, but no software is free of faults. If something goes wrong on our side, tell us and we put it right as soon as we reasonably can. Nothing here removes rights you have under Kenyan law.</p>'),
 ('Law and disputes','<p>Kenyan law applies. If there is a problem, tell us first and we will try to settle it with you. If that does not work, the Kenyan courts decide.</p>'),
 ('Contact',CONT)])
 P['refunds']=legal('refunds','Refunds','What happens with money you pay for Dirisha: free early access, wrong charges, and leaving part way through a month.','What happens with money you pay for Dirisha. Rent is not part of this, because it never passes through us.',[
@@ -177,13 +193,13 @@ EXTRA='''
 from PIL import Image
 def tint(f):
     i=Image.open('img/'+f+'.webp').convert('RGB').resize((1,4),Image.BOX); return 'linear-gradient('+','.join('#%02x%02x%02x'%i.getpixel((0,y)) for y in range(4))+')'
-EXTRA+=''.join(f'.p-{f[:-5]}{{background:{tint(f[:-5])}}}' for f in sorted(os.listdir('img')) if f.endswith('.webp') and not f.endswith('-m.webp') and not f.startswith(('pay-','m-')) and f not in('pad.webp','tag.webp','key.webp','homes.webp','block.webp','lit.webp','dawn.webp','window.webp'))+'\n'
+EXTRA+=''.join(f'.p-{f[:-5]}{{background:{tint(f[:-5])}}}' for f in sorted(os.listdir('img')) if f.endswith('.webp') and not f.endswith('-m.webp') and not f.startswith(('pay-','m-')) and f not in('pad.webp','tag.webp','key.webp','homes.webp','phone.webp','receipt.webp','january.webp','water.webp','power.webp','b2.webp','block.webp','lit.webp','dawn.webp','window.webp'))+'\n'
 V=str(abs(hash(open('src/site.css').read()+open('src/site.js').read()))%10**6) if False else ''
 import hashlib; H=hashlib.md5((open('src/site.css').read()+EXTRA+open('src/site.js').read()).encode()).hexdigest()[:8]
 def build(out,live):
     shutil.rmtree(out,ignore_errors=True); os.makedirs(out+'/img')
     for f in os.listdir('img'):
-        if f not in('night-m.webp','lit-m.webp','block-m.webp','pad.webp','tag.webp','key.webp','homes.webp'): shutil.copy('img/'+f,out+'/img/'+f)
+        if f not in('night-m.webp','lit-m.webp','block-m.webp','pad.webp','tag.webp','key.webp','homes.webp','phone.webp','receipt.webp'): shutil.copy('img/'+f,out+'/img/'+f)
     for f in('instrument.woff2','site.js'): shutil.copy('src/'+f,out+'/'+f)
     open(out+'/site.css','w').write(open('src/site.css').read()+EXTRA)
     def link(m):
@@ -203,7 +219,7 @@ def build(out,live):
         pages=[k for k in P if k!='404']
         open(out+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{URL}/{"" if k=="index" else k}</loc><lastmod>2026-12-30</lastmod></url>' for k in pages)+'</urlset>')
         open(out+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')
-        open(out+'/llms.txt','w').write(f'# Dirisha\n\n> Rent software for landlords in Kenya, made by Vora International in Nairobi. Opening soon with a few landlords.\n\n'+f'- [Questions]({URL}/questions)\n- [About]({URL}/about)\n- [Early access]({URL}/contact)\n')
+        open(out+'/llms.txt','w').write(f'# Dirisha\n\n> Rent software for landlords in Kenya. Opening soon with a few landlords.\n\n'+f'- [Questions]({URL}/questions)\n- [About]({URL}/about)\n- [Early access]({URL}/contact)\n')
         csp="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
         json.dump({"cleanUrls":True,"trailingSlash":False,"headers":[{"source":"/(.*)","headers":[{"key":"Content-Security-Policy","value":csp},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"},{"key":"Strict-Transport-Security","value":"max-age=31536000"}]},{"source":"/(img/.*|instrument.woff2)","headers":[{"key":"Cache-Control","value":"public, max-age=2592000"}]}]},open(out+'/vercel.json','w'),indent=1)
 build('site',True); build('preview',False); print(len(P),'pages')

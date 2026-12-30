@@ -88,6 +88,20 @@ if ($('#lost')) {
   look(); addEventListener('resize', look);
 }
 
+// One bill: the phone moves on as you scroll. Without room or with motion off, tap a line instead
+if ($('.run')) {
+  const run = $('.run'), ph = $('.phone'), B = $$('.beat'), n = $('#run-n'); let now = 0, pin = false, raf = 0;
+  const count = () => {
+    cancelAnimationFrame(raf); if (calm) { n.textContent = '20,576'; return; }
+    const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 900), e = 1 - (1 - k) ** 3; n.textContent = Math.round(18500 + 2076 * e).toLocaleString('en-KE'); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f);
+  };
+  const to = i => { if (i === now) return; now = i; ph.dataset.s = i; $('#clock').textContent = ['08:10', '08:11', '08:20', '08:24'][i]; B.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); if (i === 1) count(); };
+  const go = () => { if (!pin) return; const r = run.getBoundingClientRect(), k = -r.top / (r.height - innerHeight); to(Math.max(0, Math.min(3, Math.floor(k * 4)))); };
+  const fit = () => { pin = !calm && innerHeight >= 600; run.classList.toggle('pin', pin); go(); };
+  B.forEach((b, i) => b.addEventListener('click', () => { if (pin) scrollTo({ top: run.offsetTop + (i + .5) / 4 * (run.offsetHeight - innerHeight), behavior: 'smooth' }); else to(i); }));
+  fit(); addEventListener('resize', fit); addEventListener('scroll', go, { passive: true });
+}
+
 // Rental tax
 if ($('#tax')) {
   const f = $('#tax'), r = $('#rent'), t = $('#amt'), res = $('.res', f), lo = +r.min, hi = +r.max;
