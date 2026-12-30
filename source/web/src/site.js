@@ -144,15 +144,29 @@ if ($('#talk')) {
     E[k].addEventListener(k === 'yes' ? 'change' : 'blur', () => { if (k === 'yes' || E[k].value.trim() || E[k].validity.badInput) tell(k); });
     E[k].addEventListener('input', () => { if (E[k].getAttribute('aria-invalid') === 'true') tell(k); });
   });
+  const wait = ms => new Promise(r => setTimeout(r, calm ? 0 : Math.max(0, ms)));
+  // The pictures for the thank you page are fetched while the person types
+  f.addEventListener('input', () => { for (const p of ['night', 'lit']) new Image().src = `/img/${p}.webp`; }, { once: true });
+  const thank = d => {
+    const ok = $('#done'), W = R.concat(R, R).map((_, i) => window_(i, 'i'));
+    $('h2', ok).textContent = `Thank you, ${d.name.split(/\s+/)[0].slice(0, 18)}.`;
+    $('p', ok).textContent = `We have your message about ${+d.homes === 1 ? 'your home' : d.homes + ' homes'} in ${d.where}. We will write to you on ${d.phone}.`;
+    const show = () => { $('.talk').hidden = true; ok.hidden = false; $('#lit').append(...W); document.body.classList.add('dark'); document.title = 'Sent | Dirisha'; scrollTo({ top: 0, behavior: 'instant' }); ok.focus({ preventScroll: true }); };
+    if (document.startViewTransition && !calm) document.startViewTransition(show); else show();
+    // One home after another, from the middle outwards
+    [7, 6, 8, 2, 12, 1, 3, 11, 13, 5, 9, 0, 4, 10, 14].forEach((i, k) => setTimeout(() => W[i].classList.add('on'), calm ? 0 : 900 + k * 140));
+  };
   f.addEventListener('submit', async e => {
     e.preventDefault(); if (busy) return;
     const miss = K.filter(tell)[0]; if (miss) return E[miss].focus();
     const d = Object.fromEntries(['name', 'phone', 'where', 'homes', 'website'].map(k => [k, E[k].value.trim()]));
-    busy = true; bad.hidden = true; b.setAttribute('aria-busy', 'true'); w.textContent = 'Sending';
+    busy = true; bad.hidden = true; b.setAttribute('aria-busy', 'true'); b.classList.add('go2'); w.textContent = 'Sending'; const from = performance.now();
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000); let sent = false, off = false;
     try { const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: stop.signal }); off = r.status === 503; sent = r.ok && (await r.json()).sent === true; } catch {}
-    clearTimeout(t); busy = false; b.removeAttribute('aria-busy'); w.textContent = 'Send';
-    if (sent) { const ok = $('#done'); $('h2', ok).textContent = `Thank you, ${d.name.split(/\s+/)[0]}.`; $('p', ok).textContent = `We have your message and will write to you on ${d.phone}.`; f.hidden = true; ok.hidden = false; return ok.focus(); }
+    clearTimeout(t); await wait(900 - (performance.now() - from));
+    if (sent) { b.classList.add('ok'); w.textContent = 'Sent'; await wait(800); }
+    busy = false; b.removeAttribute('aria-busy'); b.classList.remove('go2', 'ok'); w.textContent = 'Send';
+    if (sent) return thank(d);
     $('span', bad).textContent = navigator.onLine === false ? 'You are offline. What you typed is still here, so press Send when you are back, or use WhatsApp:' : off ? 'Your message is written. One tap sends it:' : 'It did not go through from here. Your message is written and ready:';
     $('#send').href = 'https://wa.me/254789979124?text=' + encodeURIComponent(`Hello, my name is ${d.name}. I would like early access to Dirisha. My building is in ${d.where} and has ${d.homes} home${+d.homes === 1 ? '' : 's'}. My number is ${d.phone}.`); bad.hidden = false; $('#send').focus({ preventScroll: true }); bad.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
   });
@@ -190,3 +204,7 @@ if ($('.toc') && 'IntersectionObserver' in window) {
 
 // Sections come up softly once
 if (!calm) $$('.show').forEach(e => { if (e.getBoundingClientRect().top > innerHeight) { e.classList.add('wait'); seen(e, () => e.classList.remove('wait'), .12); } });
+
+// Without internet, the visitor sees our own page instead of the browser's. It comes back by itself
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) addEventListener('load', () => setTimeout(() => { if (!(navigator.connection || {}).saveData) navigator.serviceWorker.register('/sw.js').catch(() => {}); }, 4000));
+if ($('.quiet')) { const again = () => location.reload(); addEventListener('online', again); $('.quiet .btn').addEventListener('click', e => { if (location.pathname !== '/offline' && location.pathname !== '/500') { e.preventDefault(); again(); } }); }

@@ -146,7 +146,8 @@ P['contact']=page('contact','Early access | Dirisha','Ask for early access to Di
 <section class="talk"><div><h1>Ask for early access</h1><p>Four short answers. We write back on WhatsApp.</p><form class="f" id="talk" novalidate>
 <div class="fld"><label for="name">Your name</label><input id="name" name="name" maxlength="80" autocomplete="name" placeholder="Grace Wanjiku" required aria-describedby="e-name"><p class="bad" id="e-name"></p></div><div class="fld"><label for="phone">Your WhatsApp number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0712 345 678" required aria-describedby="e-phone"><p class="bad" id="e-phone"></p></div><div class="fld"><label for="where">Where is the building?</label><input id="where" name="where" maxlength="120" autocomplete="address-level2" placeholder="Ongata Rongai" required aria-describedby="e-where"><p class="bad" id="e-where"></p></div><div class="fld"><label for="homes">How many homes?</label><input id="homes" name="homes" inputmode="numeric" type="number" min="1" max="5000" placeholder="15" required aria-describedby="e-homes"><p class="bad" id="e-homes"></p></div>
 <div class="fld yes"><input id="yes" name="yes" type="checkbox" required aria-describedby="e-yes"><label for="yes">Dirisha may use these details to answer me.</label><a href="{{/privacy}}">Privacy</a><p class="bad" id="e-yes"></p></div>
-<div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div><button class="btn" type="submit"><span>Send</span><i>{AR}{AR}</i></button><p class="failed" id="failed" role="alert" hidden><span></span> <a id="send" target="_blank" rel="noopener" href="{WA}">Send it on WhatsApp</a></p><p>Or write to <a href="mailto:{MAIL}">{MAIL}</a>, or call <a href="tel:+254789979124">{TEL}</a>.</p></form><div class="done" id="done" tabindex="-1" hidden><h2></h2><p></p>{btn("See the questions","{/questions}")}</div></div><div class="tile">{img('keys','Brass door keys on a wooden board in the afternoon sun, three hooks empty',1024,1536,'fetchpriority=high')}</div></section>''','{/contact}','plain',call=False)
+<div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div><button class="btn" type="submit"><span>Send</span><i>{AR}{AR}</i></button><p class="failed" id="failed" role="alert" hidden><span></span> <a class="btn white" id="send" target="_blank" rel="noopener" href="{WA}">Send it on WhatsApp<i>{AR}{AR}</i></a></p><p>Or write to <a href="mailto:{MAIL}">{MAIL}</a>, or call <a href="tel:+254789979124">{TEL}</a>.</p></form></div><div class="tile">{img('keys','Brass door keys on a wooden board in the afternoon sun, three hooks empty',1024,1536,'fetchpriority=high')}</div></section>
+<section class="lost sent" id="done" tabindex="-1" aria-label="Your message is sent" hidden><div class="txt"><h2></h2><p></p>{btn('See the questions','{/questions}','white')}</div><div class="pic"><div id="lit">{img('night','An apartment block at night with its windows lighting up',1752,986,'loading=lazy decoding=async')}</div></div></section>''','{/contact}','plain',call=False)
 # ------------------------------------------------------------------ legal
 LT={'privacy':'Privacy and your details','terms':'Terms of use','refunds':'Refunds and wrong charges','cookies':'Cookies on this website','tenant-information':'Tenant information'}
 def legal(slug,title,desc,intro,parts):
@@ -200,6 +201,9 @@ P['tenant-information']=legal('tenant-information','Tenant information','How ten
 ('If you are a tenant','<p>You can ask your landlord to show you, correct or delete what is kept about you. If you do not get an answer, write to us and we will pass your request on. You can also complain to the <a href="https://www.odpc.go.ke/" target="_blank" rel="noopener">Office of the Data Protection Commissioner</a>.</p>'),
 ('Other companies','<p>Supabase keeps the database and Vercel runs the website. Receipts are sent through WhatsApp by the landlord. We tell landlords before we add another company that handles tenants’ details.</p>'),
 ('Contact',CONT)])
+def quiet(slug,head,text,link,label,desc): return page(slug,head+' | Dirisha',desc,f'''<section class="lost quiet"><div class="txt"><h1 class="word2">{head}</h1><p>{text}</p>{btn(label,link,'white')}</div><div class="pic"><div>{img('night','An apartment block at night',1752,986,'fetchpriority=high')}</div></div></section>''','','dark',call=False)
+P['offline']=quiet('offline','No connection','The building is still there, only the line is down. This page comes back by itself when you are online.','{/}','Try again','You are offline.')
+P['500']=quiet('500','One moment','Something went wrong on our side. Your building is fine. Please try again.','{/}','Try again','Something went wrong on our side.')
 P['404']=page('404','404 | Dirisha','This page has moved.',f'''<section class="lost"><div class="txt"><h1>404</h1><p>This page has moved. The way home is below, or light every window first.</p>{btn('Go to the home page','{/}','white')}<p class="num lit-n" id="lost-n" role="status"></p></div><div class="pic"><div id="lost">{img('night','An apartment block at night',1752,986,'fetchpriority=high')}<img class="noon p-noon" src="{{img/noon.webp}}" width="1752" height="986" alt="" loading="lazy" decoding="async"></div></div></section>''','','dark',call=False)
 # ------------------------------------------------------------------ write
 FIX={' style-pad':'',' style-foot':' id="end"',' style-mid':' id="mid"',' style-flat':' id="flat"'}
@@ -228,14 +232,21 @@ def build(out,live):
     for k,v in P.items():
         for a,b in FIX.items(): v=v.replace(a,b)
         v=re.sub(r'\{(/[a-z\-]*|[\w/\-]+\.(?:avif|webp|png|svg|css|js|woff2|webmanifest))\}',link,v)
-        if not live: v=v.replace('<meta name="viewport"','<meta name="robots" content="noindex"><meta name="viewport"')
+        if not live or k in('404','500','offline'): v=v.replace('<meta name="viewport"','<meta name="robots" content="noindex"><meta name="viewport"')
         assert '{/' not in v and ' style-' not in v,k; open(f'{out}/{k}.html','w').write(v)
     open(out+'/icon.svg','w').write(L.icon(bg='#ffffff',ink='#111111',lamp='#FFC533'))
     for f in('icon-180.png','icon-512.png','og.png'):
         if os.path.exists('src/'+f): shutil.copy('src/'+f,out+'/'+f)
     json.dump({"name":"Dirisha","short_name":"Dirisha","start_url":"/" if live else "index.html","display":"browser","background_color":"#ffffff","theme_color":"#ffffff","icons":[{"src":"icon-512.png","sizes":"512x512","type":"image/png"}]},open(out+'/site.webmanifest','w'))
     if live:
-        pages=[k for k in P if k!='404']
+        # opens without internet: keeps only the page that says so, and what it needs to look right
+        open(out+'/sw.js','w').write(small('''const V='d-%s',A=['/offline','/site.css?v=%s','/site.js?v=%s','/instrument.woff2','/img/night.webp','/img/night-900.webp','/icon.svg'];
+addEventListener('install',e=>{skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(A)))});
+addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
+addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
+if(r.mode==='navigate')e.respondWith(fetch(r).catch(()=>caches.match('/offline')));
+else if(A.includes(u.pathname+u.search))e.respondWith(fetch(r).catch(()=>caches.match(r)))});'''%(H,H,H),'js'))
+        pages=[k for k in P if k not in('404','500','offline')]
         open(out+'/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{URL}/{"" if k=="index" else k}</loc><lastmod>2026-12-30</lastmod></url>' for k in pages)+'</urlset>')
         open(out+'/robots.txt','w').write(f'User-agent: *\nAllow: /\nSitemap: {URL}/sitemap.xml\n')
         open(out+'/llms.txt','w').write(f"""# Dirisha
