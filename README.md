@@ -19,3 +19,14 @@ Website for Dirisha, rent software for landlords in Kenya. Made by Vora.
 Put the official files from each company in `source/web/src/pay` as `mpesa.svg`, `airtel-money.svg`, `card.svg` and `bank.svg`. The build uses a file when it is there and the plain name when it is not.
 
 The site before this one (Halisi Rent) is on the branch `halisi-rent-old`.
+
+## The early access form
+
+`api/ask.js` checks each request and sends it to dirisha@vorainternational.com. It stores nothing. Settings live in Vercel (project `dirisha`, Settings, Environment Variables):
+
+- `SMTP_PASS`: an app password made in Zoho for dirisha@vorainternational.com. Email starts working after the next deploy. Until then the form offers the written message on WhatsApp.
+- `WHATSAPP_TOKEN` and `WHATSAPP_FROM_ID`: from Meta's WhatsApp Cloud API, with an approved template named `early_access` that takes name, number, place and homes. Then each request also arrives on WhatsApp by itself.
+
+Never put these in the code. `source/server/test.js` tests the sender against a local mail server (`npm i --no-save smtp-server mailparser` first).
+
+The website files are shrunk with esbuild: run `npm i esbuild` somewhere and set `ESBUILD` to its path before `gen.py`.

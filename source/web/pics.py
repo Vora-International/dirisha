@@ -19,7 +19,7 @@ solid|=(Y>=389)&(X>=122.5)&(X<=1731.5)
 solid|=(Y>=672)&(Y<=706)&(X>=122)&(X<=1739)
 solid|=(Y>=915)&(X>=120)&(X<=1741)
 solid|=(Y>=1150)
-tank=(X>436)&(X<552)&(Y>294)&(Y<380)&~blue
+tank=np.zeros((H,W),bool)
 side=((X<124)|(X>1730))&(Y>700)&~blue
 side|=((X<124)|(X>1734))&(Y>1000)
 m=(solid|tank|side).astype(np.uint8)
@@ -33,7 +33,56 @@ low=cv2.dilate(m,np.ones((9,9),np.uint8)); a=np.where(tr,np.where(low>0,G(sm.ast
 inner=cv2.erode(m,np.ones((5,5),np.uint8)); k=G(inner.astype(np.float32),2.5)[...,None]; fill=G(D*inner[...,None],2.5)/np.maximum(k,1e-3)
 D2=np.where((inner[...,None]==0)&(k>.02),fill,D)
 for x,y in((470,391),(773,391),(1387,392)): D2=cv2.inpaint(np.clip(D2,0,255).astype(np.uint8),cv2.circle(np.zeros((H,W),np.uint8),(x,y),7,255,-1),4,cv2.INPAINT_TELEA).astype(np.float32)
-T=280; sv(np.dstack([D2,a])[T:],'block',None,86); sv(np.dstack([D2,a])[T:],'block-m',1200,82)
+# ---------- real plaster, laid over every wall and kept off the windows
+def wear(D2,a):
+    new=lambda f:np.asarray(Image.open(f'src/new/{f}.png').convert('RGB')).astype(np.float32)
+    t=new('plaster'); tw=1640; t=cv2.resize(t,(tw,round(tw*864/1536)),interpolation=cv2.INTER_CUBIC); th=t.shape[0]
+    t=t/np.stack([G(t[...,c],150) for c in range(3)],-1)            # keep grain, sweeps, cracks and drips, drop the light
+    big=np.stack([G(t[...,c],2.2) for c in range(3)],-1)        # sweeps, patches and drips at wall size
+    h2=cv2.resize(t,(tw//2,th//2),interpolation=cv2.INTER_AREA); h2=h2/np.stack([G(h2[...,c],5) for c in range(3)],-1); h2=np.concatenate([h2,h2[:,::-1]],1); h2=np.concatenate([h2,h2[::-1]],0); h2=cv2.resize(h2,(tw,th))   # sand grain, half the size
+    t=np.clip(big,.6,1.3)**.55*np.clip(h2,.6,1.35)**.62
+    R=np.ones_like(D2); y=378; R[y:min(H,y+th),108:108+tw]=t[:min(H,y+th)-y]
+    if y+th<H: R[y+th:,108:108+tw]=t[th-1:th-1-(H-y-th):-1]
+    cols=[(218,411),(526,718),(832,1026),(1138,1330),(1443,1636)]; rows=[(494,671),(735,912),(977,1146)]
+    k=(a>200)&(X>123)&(X<1732)&(Y>392)&(Y<1190)
+    for y0,y1 in rows:
+        for x0,x1 in cols: k&=~((X>x0-9)&(X<x1+9)&(Y>y0-7)&(Y<y1+9))
+    l=(D2@np.array([.3,.59,.11],np.float32)); k=k&(l>112)&(D2[...,0]>D2[...,2]+8)&~((D2[...,1]>D2[...,0]-2))
+    k=cv2.erode(k.astype(np.uint8),np.ones((3,3),np.uint8)); K=G(k.astype(np.float32),1.6)
+    r2=np.random.default_rng(11); M=np.ones((H,W),np.float32); C=np.zeros((H,W),np.float32); C2=np.zeros((H,W),np.float32)
+    for j,(y0,y1) in enumerate(rows):
+        for i,(x0,x1) in enumerate(cols):
+            for _ in range(int(r2.integers(2,5))):                  # rain marks under the sill, heavier at its two ends
+                e=r2.random(); cx=(x0+r2.uniform(-5,16)) if e<.42 else (x1+r2.uniform(-16,5)) if e<.84 else r2.uniform(x0,x1)
+                L0=r2.uniform(26,118); w=r2.uniform(1.1,3.6); s=r2.uniform(.02,.06); d=Y-(y1+6)
+                M*=1-s*np.exp(-((X-cx-1.2*np.sin(Y/23+cx))/w)**2)*np.clip(1-d/L0,0,1)**.8*(d>0)
+            for q in range(4):                                      # hairline cracks start at the corners
+                if r2.random()>.24: continue
+                sx,sy=(-1 if q%2==0 else 1),(-1 if q<2 else 1); vis=r2.uniform(.6,1); p=np.array([x0-7 if sx<0 else x1+7,y0-6 if sy<0 else y1+8],float); an=a0=np.arctan2(sy*r2.uniform(.7,1.8),sx)
+                for _ in range(int(r2.integers(9,24))):
+                    an+=r2.normal(0,.5)-(an-a0)*.35; n=p+np.array([np.cos(an),np.sin(an)])*r2.uniform(2,5); vis*=.93
+                    o=lambda v,z=0:(int((v[0]+z)*16),int((v[1]+z)*16))
+                    z=vis*r2.choice([0,.5,.8,1]); cv2.line(C,o(p),o(n),float(z),1,cv2.LINE_AA,4); cv2.line(C2,o(p,1),o(n,1),float(z),1,cv2.LINE_AA,4); p=n
+    out=D2*(1+(R-1)*K[...,None])
+    m1=(1+(M-1)*K)[...,None]; out=out*np.concatenate([m1,m1**1.12,m1**1.3],-1)
+    out=out*(1-np.array([.24,.27,.30])*(G(C,.45)*K)[...,None]); out=out*(1+.10*(np.clip(C2-C,0,1)*K)[...,None])
+    # the tank: a real one that has stood in the sun
+    q=new('tank'); r,g,b=q[...,0],q[...,1],q[...,2]; f=((b-r)<62).astype(np.uint8); f[948:]=0
+    n,l,st,_=cv2.connectedComponentsWithStats(f); f=(l==1+np.argmax(st[1:,4])).astype(np.uint8)
+    f=cv2.morphologyEx(f,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); f=cv2.erode(f,np.ones((3,3),np.uint8))
+    # wash it: most of the dust and lime goes, the shape and the light stay
+    m0=q.mean(2); ho=cv2.blur(cv2.medianBlur(np.clip(m0,0,255).astype(np.uint8),41).astype(np.float32),(9,9)); body=np.clip((Y0:=np.arange(1024)[:,None]*np.ones((1,1024)))/1-250,0,40)/40
+    dirt=np.clip((m0-ho-6)/18,0,1)*(.80*body+.35); gray=np.stack([ho*.98,ho,ho*1.03],-1)+(m0-ho)[...,None]*.22
+    q=q*(1-dirt[...,None])+gray*dirt[...,None]; sat=np.clip((q[...,0]-q[...,2])/22,0,1)[...,None]*.78; mm=q.mean(2,keepdims=True)*.86; q=q*(1-sat)+mm*np.array([.99,1,1.02])*sat
+    dome=((Y0>165)&(Y0<262))[...,None]*G((np.abs(np.arange(1024)-508)<330).astype(np.float32)[None]*np.ones((1024,1),np.float32),3)[...,None]; lum0=q.mean(2,keepdims=True); q=np.where(dome>.5,np.minimum(q,70+(q-70)*.42),q)
+    q=q[112:948,186:926]; f=f[112:948,186:926].astype(np.float32); hh=118; ww=round(hh*740/836)
+    q=cv2.resize(q*f[...,None],(ww,hh),interpolation=cv2.INTER_AREA); f=cv2.resize(f,(ww,hh),interpolation=cv2.INTER_AREA); q=q/np.maximum(f[...,None],.02)
+    x,y=446,380-hh; A=a.copy(); s=f[...,None]
+    out[y:y+hh,x:x+ww]=out[y:y+hh,x:x+ww]*(1-s)+q*np.array([1.03,.98,.90])*.95*s if False else np.where(A[y:y+hh,x:x+ww,None]>200,out[y:y+hh,x:x+ww]*(1-s)+q*s,q*np.array([1.03,.98,.90]))
+    A[y:y+hh,x:x+ww]=np.maximum(A[y:y+hh,x:x+ww],f*255)
+    return np.clip(out,0,255).astype(np.float32),A
+D2,a=wear(D2,a)
+T=230; sv(np.dstack([D2,a])[T:],'block',None,78); sv(np.dstack([D2,a])[T:],'block-m',1500,76)
 print('block',W,H-T,'roof',(378-T)/W)
 # ---------- night
 cols=[(218,411),(526,718),(832,1026),(1138,1330),(1443,1636)]; rows=[(494,671),(735,912),(977,1146)]
@@ -83,7 +132,7 @@ lit+=((sp+wall*.7)*notglass*al*np.clip(lum*1.5,.15,1))[...,None]*np.array([190,1
 lit+=(G(glow,14)*.10)[...,None]*np.array([255,190,95],np.float32)
 gr=rng.normal(0,1.5,(H,W))[...,None]; N+=gr; lit+=gr
 y0,y1=250,1236; x0,x1=60,1812
-for n,im in(('night',N),('lit',lit)): sv(im[y0:y1,x0:x1],n,None,84); sv(im[y0:y1,x0:x1],n+'-m',1100,80)
+for n,im in(('night',N),('lit',lit)): sv(im[y0:y1,x0:x1],n,None,74); sv(im[y0:y1,x0:x1],n+'-m',1100,80)
 print('night',x1-x0,y1-y0); print('rects',[[round((c[0]-x0)/(x1-x0)*100,3),round((r[0]-y0)/(y1-y0)*100,3),round((c[1]-c[0])/(x1-x0)*100,3),round((r[1]-r[0])/(y1-y0)*100,3)] for r in rows for c in cols])
 cv2.imwrite('/tmp/ft/lit.png',np.clip(lit,0,255).astype(np.uint8)[...,::-1])
 chk=np.array([255,90,200])*(1-a[...,None]/255)+D2*(a[...,None]/255); cv2.imwrite('/tmp/ft/cut.png',np.clip(chk,0,255).astype(np.uint8)[...,::-1])
@@ -149,4 +198,4 @@ o,k=warp('tag',[(1122,648),(1382,512),(1578,735),(1318,886)]); ink=np.where(k>.5
 tx=Kk.mean(2,keepdims=True)/G(Kk.mean(2,keepdims=True),6)[...,None]
 sv(np.where(ink<.99,Kk*(ink*.86+.14)*tx**.6,Kk),'tag')
 R2=np.asarray(Image.open('img/receipt.webp').convert('RGB')).astype(np.float32); sv(R2[285:285+800,235:235+1024],'pad')
-sv(day[250:1236,60:1812],'noon',None,82)
+sv(day[250:1236,60:1812],'noon',None,74)

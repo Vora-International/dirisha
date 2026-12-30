@@ -1,0 +1,10 @@
+{
+  "name": "dirisha",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "nodemailer": "^11.4.1"
+  }
+}

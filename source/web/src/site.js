@@ -2,6 +2,8 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const kes = n => 'KSh ' + Math.round(n).toLocaleString('en-KE');
+// Small phones, data saving and slow networks get the flat phone
+{ const n = navigator, k = n.connection || {}; document.documentElement.classList.toggle('lite', !!k.saveData || /2g/.test(k.effectiveType || '') || n.deviceMemory <= 2 || n.hardwareConcurrency <= 2); }
 document.documentElement.classList.toggle('enter', !('CSSViewTransitionRule' in window));
 
 // Top bar
@@ -126,20 +128,33 @@ if ($('#tax')) {
   f.addEventListener('submit', e => e.preventDefault()); r.value = 153000; t.value = group(153000); run(153000);
 }
 
-// Contact: says what is missing under the box itself, writes the message, the person sends it on WhatsApp
+// Contact: says what is missing under the box itself, then sends. If sending fails, nothing typed is lost and WhatsApp is one tap away
 if ($('#talk')) {
-  const f = $('#talk'), E = f.elements, K = ['name', 'where', 'homes', 'yes'];
-  const why = k => { const v = E[k].value.trim(); return k === 'yes' ? (E.yes.checked ? '' : 'Please tick this so that we can answer you.') : k === 'name' ? (v ? '' : 'Please add your name.') : k === 'where' ? (v ? '' : 'Please add the area your building is in.') : +v > 0 && +v <= 5000 && Number.isInteger(+v) ? '' : v || E.homes.validity.badInput ? 'Please write a whole number, such as 15.' : 'Please add how many homes it has.'; };
+  const f = $('#talk'), E = f.elements, K = ['name', 'phone', 'where', 'homes', 'yes'], b = $('[type=submit]', f), w = $('span', b), bad = $('#failed'); let busy = false;
+  const why = k => {
+    const v = E[k].value.trim(), d = v.replace(/\D/g, '').length;
+    if (k === 'yes') return E.yes.checked ? '' : 'Please tick this so that we can answer you.';
+    if (k === 'name') return v ? '' : 'Please add your name.';
+    if (k === 'phone') return !v ? 'Please add your number so that we can answer.' : /^\+?[\d\s().-]+$/.test(v) && d >= 9 && d <= 15 ? '' : 'Please check the number, such as 0712 345 678.';
+    if (k === 'where') return v ? '' : 'Please add the area your building is in.';
+    return +v > 0 && +v <= 5000 && Number.isInteger(+v) ? '' : v || E.homes.validity.badInput ? 'Please write a whole number, such as 15.' : 'Please add how many homes it has.';
+  };
   const tell = k => { const t = why(k); $('#e-' + k).textContent = t; E[k].setAttribute('aria-invalid', !!t); return t; };
   K.forEach(k => {
     E[k].addEventListener(k === 'yes' ? 'change' : 'blur', () => { if (k === 'yes' || E[k].value.trim() || E[k].validity.badInput) tell(k); });
     E[k].addEventListener('input', () => { if (E[k].getAttribute('aria-invalid') === 'true') tell(k); });
   });
-  f.addEventListener('submit', e => {
-    e.preventDefault();
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); if (busy) return;
     const miss = K.filter(tell)[0]; if (miss) return E[miss].focus();
-    const [n, w, h] = K.map(k => E[k].value.trim());
-    const a = $('#send'); a.href = 'https://wa.me/254789979124?text=' + encodeURIComponent(`Hello, my name is ${n}. I would like early access to Dirisha. My building is in ${w} and has ${h} home${+h === 1 ? '' : 's'}.`); a.click();
+    const d = Object.fromEntries(['name', 'phone', 'where', 'homes', 'website'].map(k => [k, E[k].value.trim()]));
+    busy = true; bad.hidden = true; b.setAttribute('aria-busy', 'true'); w.textContent = 'Sending';
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 20000); let sent = false, off = false;
+    try { const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: stop.signal }); off = r.status === 503; sent = r.ok && (await r.json()).sent === true; } catch {}
+    clearTimeout(t); busy = false; b.removeAttribute('aria-busy'); w.textContent = 'Send';
+    if (sent) { const ok = $('#done'); $('h2', ok).textContent = `Thank you, ${d.name.split(/\s+/)[0]}.`; $('p', ok).textContent = `We have your message and will write to you on ${d.phone}.`; f.hidden = true; ok.hidden = false; return ok.focus(); }
+    $('span', bad).textContent = navigator.onLine === false ? 'You are offline. What you typed is still here, so press Send when you are back, or use WhatsApp:' : off ? 'Your message is written. One tap sends it:' : 'It did not go through from here. Your message is written and ready:';
+    $('#send').href = 'https://wa.me/254789979124?text=' + encodeURIComponent(`Hello, my name is ${d.name}. I would like early access to Dirisha. My building is in ${d.where} and has ${d.homes} home${+d.homes === 1 ? '' : 's'}. My number is ${d.phone}.`); bad.hidden = false;
   });
 }
 

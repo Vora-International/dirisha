@@ -1,7 +1,14 @@
 # Dirisha
 
-> Rent software for landlords in Kenya. Opening soon with a few landlords.
+> Dirisha is rent software for landlords in Kenya. It keeps every home in one list, works out rent, water and electricity on one bill, sends the invoice and the receipt on WhatsApp, and shows who has paid the rent and who is due. The money goes straight to the landlord's own paybill, till or bank.
 
-- [Questions](https://dirisha.vorainternational.com/questions)
+Dirisha means window in Swahili. It is opening with a few landlords first. It is made by Vora International, Nairobi.
+
+- [Home](https://dirisha.vorainternational.com/)
+- [Questions](https://dirisha.vorainternational.com/questions): how payments, readings, receipts and rental tax work
 - [About](https://dirisha.vorainternational.com/about)
 - [Early access](https://dirisha.vorainternational.com/contact)
+- [Privacy](https://dirisha.vorainternational.com/privacy)
+- [Tenant information](https://dirisha.vorainternational.com/tenant-information)
+
+Contact: dirisha@vorainternational.com, WhatsApp +254789979124

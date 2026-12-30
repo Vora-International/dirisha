@@ -95,15 +95,38 @@ with sync_playwright() as p:
     # questions, contact
     g.goto(U+'/questions')
     for i in range(g.locator('details').count()): g.locator('summary').nth(i).click(); T('question opens',g.locator('details p').nth(i).is_visible())
-    g.goto(U+'/contact'); go=g.get_by_role('button',name='Open WhatsApp')
-    err=lambda k:g.locator('#e-'+k).inner_text()
-    go.click(); T('asks all four',all(err(k) for k in('name','where','homes','yes'))); T('goes to first gap',g.evaluate('document.activeElement.id')=='name'); T('marked for readers',g.locator('#name').get_attribute('aria-invalid')=='true')
-    g.fill('#name','Test <b>Name'); T('note clears while typing',err('name')==''); go.click(); T('asks area','area' in err('where') and g.evaluate('document.activeElement.id')=='where'); g.fill('#where','Rongai')
+    g.goto(U+'/contact'); go=g.locator('#talk [type=submit]')
+    err=lambda k:g.locator('#e-'+k).inner_text(); sent=[]; mode={'v':'ok'}
+    def api(r):
+        sent.append(r.request.post_data_json); v=mode['v']
+        r.fulfill(status=200,json={'sent':True}) if v=='ok' else r.abort() if v=='cut' else r.fulfill(status=502,json={'sent':False}) if v=='down' else r.fulfill(status=503,json={'sent':False}) if v=='off' else r.fulfill(status=200,body='<html>',content_type='text/html')
+    c.route('**/api/ask',api)
+    go.click(); T('asks all five',all(err(k) for k in('name','phone','where','homes','yes'))); T('goes to first gap',g.evaluate('document.activeElement.id')=='name'); T('marked for readers',g.locator('#name').get_attribute('aria-invalid')=='true')
+    g.fill('#name','Test <b>Name'); T('note clears while typing',err('name')==''); go.click(); T('asks number','number' in err('phone') and g.evaluate('document.activeElement.id')=='phone')
+    for v in('0712','call me','07123456789012345'): g.fill('#phone',v); go.click(); T('refuses number '+v,'check the number' in err('phone'),err('phone'))
+    g.fill('#phone','+254 712 345 678'); go.click(); T('asks area','area' in err('where') and g.evaluate('document.activeElement.id')=='where'); g.fill('#where','Rongai')
     for v in('0','-4','2.5','90000'): g.fill('#homes',v); go.click(); T('refuses homes '+v,'whole number' in err('homes'))
-    g.fill('#homes','12'); before=g.locator('#send').get_attribute('href'); go.click(); T('waits for the tick',bool(err('yes')) and g.locator('#send').get_attribute('href')==before); g.locator('label[for=yes]').click(); T('tick clears note',err('yes')=='' and g.locator('#yes').is_checked())
+    g.fill('#homes','12'); go.click(); T('waits for the tick',bool(err('yes')) and not sent); g.locator('label[for=yes]').click(); T('tick clears note',err('yes')=='' and g.locator('#yes').is_checked())
+    for v in('down','cut','odd'):
+        mode['v']=v; n=len(sent); go.click(); g.locator('#failed').wait_for(state='visible'); h=urllib.parse.unquote(g.locator('#send').get_attribute('href'))
+        T('failure '+v+' keeps the words and offers WhatsApp',len(sent)==n+1 and g.input_value('#where')=='Rongai' and all(x in h for x in('Test <b>Name','Rongai','12 homes','+254 712 345 678','254789979124')),h)
+    mode['v']='off'; go.click(); g.wait_for_timeout(300); T('before sending is set up','One tap sends it' in g.locator('#failed').inner_text(),g.locator('#failed').inner_text())
+    c.set_offline(True); c.unroute('**/api/ask'); go.click(); g.wait_for_timeout(400); T('offline is said plainly','You are offline' in g.locator('#failed').inner_text(),g.locator('#failed').inner_text()); c.set_offline(False); c.route('**/api/ask',api)
+    mode['v']='ok'; n=len(sent); go.dblclick(); g.locator('#done').wait_for(state='visible'); T('double click sends once',len(sent)==n+1,len(sent)-n); T('sent, thanks by first name',g.locator('#done h2').inner_text()=='Thank you, Test.' and '+254 712 345 678' in g.locator('#done').inner_text(),g.locator('#done').inner_text()); T('form is put away',not g.locator('#talk').is_visible()); T('stays on the page',g.url==U+'/contact'); T('what was sent',sent[-1]=={'name':'Test <b>Name','phone':'+254 712 345 678','where':'Rongai','homes':'12','website':''},sent[-1])
+    for u in('/contact','/privacy'): g.goto(U+u); T('email address '+u,g.locator('a[href="mailto:dirisha@vorainternational.com"]').count()>=1)
+    # the phone: round by default, flat where that is kinder; the papers; the words search engines read
+    for n_,scr,flat in(('strong device',"Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8})",False),('data saving',"Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8});Object.defineProperty(navigator,'connection',{get:()=>({saveData:true})})",True),('2g',"Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8});Object.defineProperty(navigator,'connection',{get:()=>({effectiveType:'2g'})})",True),('old phone',"Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>2})",True)):
+        x=C.new_context(viewport=dict(width=390,height=844)); x.add_init_script(scr); q=x.new_page(); q.goto(U+'/'); v=q.evaluate("getComputedStyle(document.querySelector('.phone')).transform"); T('phone on '+n_,(v=='none')==flat,v)
+        for i in range(4): q.evaluate("i=>{const r=document.querySelector('.run');scrollTo({top:r.offsetTop+(i+.5)/4*(r.offsetHeight-innerHeight),behavior:'instant'})}",i); q.wait_for_timeout(200); T(f'phone step {i} on {n_}',q.locator('.phone').get_attribute('data-s')==str(i))
+        x.close()
+    for w in(320,360,390,540,600,768,900,1024,1100,1200,1290,1310,1390,1405,1440,1920,2560):
+        x=C.new_page(viewport=dict(width=w,height=900)); x.goto(U+'/'); v=x.evaluate("""()=>{const o=[];for(const d of document.querySelectorAll('.doc')){const b=d.getBoundingClientRect();if(!getComputedStyle(d,'::before').content.includes('SAMPLE'))o.push('no sample mark');for(const e of d.querySelectorAll('p,td,th,svg,strong')){const r=e.getBoundingClientRect();if(r.right>b.right+1||r.bottom>b.bottom-10||r.left<b.left-1)o.push('out '+e.textContent.slice(0,20))}}
+        const s=document.querySelector('.stamp').getBoundingClientRect();for(const e of document.querySelectorAll('.till .sum p,.till td')){const k=document.createRange();for(const n of e.childNodes){k.selectNodeContents(n);const r=k.getBoundingClientRect();if(r.width&&r.left<s.right-3&&r.right>s.left+3&&r.top<s.bottom-3&&r.bottom>s.top+3)o.push('stamp over '+n.textContent)}}return o}"""); T(f'papers fit {w}',not v,v); x.close()
+    for u in PG[:-1]:
+        h=g.request.get(U+u).text(); T('no h4 '+u,'<h4' not in h); T('no empty bold '+u,not re.search(r'<(b|strong)[^>]*>\s*</',h)); T('every picture described '+u,not re.search(r'<img(?![^>]*\salt=)',h)); T('page schema '+u,re.search(r'"@type":\s*"(WebPage|AboutPage|ContactPage|FAQPage)"',h)); 
+        for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>',h): json.loads(m)
+        T('title and description length '+u,20<=len(re.search('<title>(.*?)<',h)[1])<=65 and 50<=len(re.search('name="description" content="(.*?)"',h)[1])<=165,(len(re.search('<title>(.*?)<',h)[1]),len(re.search('name="description" content="(.*?)"',h)[1])))
     c.route('https://**',lambda r:r.abort())
-    with c.expect_page() as n: go.click()
-    h=urllib.parse.unquote(g.locator('#send').get_attribute('href')); T('message','Test <b>Name' in h and 'Rongai' in h and '12 homes' in h and '254789979124' in h,h)
     # words by where the visitor came from
     for q,w in(('receipts','A receipt for every rent paid.'),('caretakers','Know which homes have paid.'),('constructor','Know who has paid the rent.'),('<b>x','Know who has paid the rent.')): g.goto(U+'/?for='+urllib.parse.quote(q)); T('front words '+q,g.locator('h1').inner_text().replace('\n',' ')==w)
     # next page is fetched early, pictures have a colour before they arrive, letters do not jump
