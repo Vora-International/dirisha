@@ -154,7 +154,7 @@ if ($('#talk')) {
     clearTimeout(t); busy = false; b.removeAttribute('aria-busy'); w.textContent = 'Send';
     if (sent) { const ok = $('#done'); $('h2', ok).textContent = `Thank you, ${d.name.split(/\s+/)[0]}.`; $('p', ok).textContent = `We have your message and will write to you on ${d.phone}.`; f.hidden = true; ok.hidden = false; return ok.focus(); }
     $('span', bad).textContent = navigator.onLine === false ? 'You are offline. What you typed is still here, so press Send when you are back, or use WhatsApp:' : off ? 'Your message is written. One tap sends it:' : 'It did not go through from here. Your message is written and ready:';
-    $('#send').href = 'https://wa.me/254789979124?text=' + encodeURIComponent(`Hello, my name is ${d.name}. I would like early access to Dirisha. My building is in ${d.where} and has ${d.homes} home${+d.homes === 1 ? '' : 's'}. My number is ${d.phone}.`); bad.hidden = false;
+    $('#send').href = 'https://wa.me/254789979124?text=' + encodeURIComponent(`Hello, my name is ${d.name}. I would like early access to Dirisha. My building is in ${d.where} and has ${d.homes} home${+d.homes === 1 ? '' : 's'}. My number is ${d.phone}.`); bad.hidden = false; $('#send').focus({ preventScroll: true }); bad.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
   });
 }
 
