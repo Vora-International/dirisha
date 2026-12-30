@@ -447,3 +447,4 @@ footer{padding:clamp(56px,6vw,96px) var(--x) 0;overflow:hidden}
 .docs .till .pay{margin-bottom:20px}@media(max-width:359px){.till .facts,.till .pay,.till .who,.doc .facts,.doc .who{font-size:12px}.doc .facts small,.doc th{font-size:11px}.doc::before{font-size:60px}.docs .doc .stamp{left:auto;right:33%;padding:2px 4px;bottom:26px}.docs .doc .stamp em{font-size:9px}.docs .doc .all{font-size:16px}.docs .doc .stamp i{font-size:16px}.stamp em{font-size:10px}}
 @media(max-width:1520px){.doc{aspect-ratio:auto}}
 .quiet .word2{font-size:min(12.5cqw,16cqh);line-height:.95}.quiet .txt p{margin-top:24px}
+@media(min-width:701px) and (max-aspect-ratio:5/4){.lost .pic{bottom:-9cqh}}
