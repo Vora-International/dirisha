@@ -5,7 +5,7 @@ def T(n,c,x=''):
     global ok,bad
     if c: ok+=1
     else: bad+=1; print('FAIL',n,x)
-PG=['/','/about','/questions','/contact','/privacy','/terms','/refunds','/cookies','/tenant-information','/offline','/500','/no-such-page']
+PG=['/','/features','/about','/questions','/contact','/privacy','/terms','/refunds','/cookies','/tenant-information','/offline','/500','/no-such-page']
 SZ=[(320,568),(360,740),(390,844),(430,932),(768,1024),(844,390),(1024,768),(1280,720),(1440,900),(1920,950),(2560,1300)]
 OVER="""()=>{const o=[],W=document.documentElement.clientWidth;if(document.documentElement.scrollWidth>W)o.push('page wider '+document.documentElement.scrollWidth);
 for(const e of document.querySelectorAll('h1,h2,h3,p,a,button,summary,dt,dd,li,label,input,output,b,strong,span')){const s=getComputedStyle(e);if(s.visibility=='hidden'||e.closest('.ck,.sheet,.big,[hidden],.skip,[aria-hidden],#lost')||!e.offsetWidth)continue;const r=e.getBoundingClientRect();if(r.right>W+1||r.left<-1)o.push(e.tagName+' out '+(e.textContent||'').slice(0,30));if(e.scrollWidth>e.clientWidth+2&&s.display!='inline'&&e.clientWidth&&!e.matches('.win,.links a,input'))o.push(e.tagName+' cut '+(e.textContent||'').slice(0,30))}
@@ -52,22 +52,25 @@ with sync_playwright() as p:
         was='on' in b.get_attribute('class').split(); g.locator('#s-go').click(); now='on' in b.get_attribute('class').split(); T('toggle '+lab,was!=now); T('count',g.locator('#n').inner_text()==f"{g.locator('.win.on').count()} of 15")
         st=g.locator('#s-state').inner_text(); T('state',('Paid' in st)==now); g.locator('#s-go').click()
     T('back to 12',g.locator('#n').inner_text()=='12 of 15' and '229,500' in g.locator('#sum').inner_text())
-    # one bill: the phone follows the scroll, the sums are right, and tapping works too
-    for i,(w,k) in enumerate((('Readings','08:10'),('20,576','08:11'),('Mercy Achieng','08:20'),('Paid','08:24'))):
-        g.evaluate(f"const r=document.querySelector('.run');scrollTo(0,r.offsetTop+({i}+.5)/4*(r.offsetHeight-innerHeight))"); g.wait_for_timeout(1300); T(f'phone step {i}',g.locator(f'.scr[data-i="{i}"]').is_visible() and w in g.locator(f'.scr[data-i="{i}"]').inner_text() and g.locator('#clock').inner_text()==k and g.locator('.beat[aria-pressed=true]').count()==1,g.locator('#clock').inner_text())
-        v=g.evaluate(f"(()=>{{const s=document.querySelector('.scr[data-i=\"{i}\"]');return s.scrollHeight-s.clientHeight}})()"); T(f'phone screen {i} fits',v<=1,v)
-    g.locator('.beat').nth(0).click(); g.wait_for_timeout(1500); T('tap a line',g.locator('.phone').get_attribute('data-s')=='0'); T('sums',18500+6*150+42*28==20576 and 482-476==6 and 1936-1894==42)
-    for w,h in((390,844),(360,640),(768,1024),(1024,768),(1920,950)):
-        z=C.new_page(viewport=dict(width=w,height=h)); z.goto(U+'/')
-        for i in range(4):
-            z.evaluate(f"const r=document.querySelector('.run');scrollTo(0,r.offsetTop+({i}+.5)/4*(r.offsetHeight-innerHeight))"); z.wait_for_timeout(900); v=z.evaluate("(()=>{const p=document.querySelector('.phone').getBoundingClientRect(),b=document.querySelector('.beat[aria-pressed=true]').getBoundingClientRect(),s=document.querySelector('.phone[data-s]').dataset.s,q=document.querySelector(`.scr[data-i=\"${s}\"]`);return [p.top>=70,p.bottom<=innerHeight,b.bottom<=innerHeight,b.top>=p.bottom||b.right<=p.left,q.scrollHeight-q.clientHeight<=1]})()"); T(f'phone fits {w}x{h} {i}',all(v),v)
-        z.close()
-    q=C.new_context(viewport=dict(width=390,height=844),reduced_motion='reduce').new_page(); q.goto(U+'/'); q.locator('.beat').nth(3).click(); T('calm motion: tap works',q.locator('.scr[data-i="3"]').is_visible()); q.context.close()
-    # what comes next: one row open at a time, each with its own picture of the screen
-    for i in range(4):
-        d=g.locator('.folds details').nth(i); d.scroll_into_view_if_needed()
-        if d.get_attribute('open') is None: d.locator('summary').click()
-        g.wait_for_timeout(900); T(f'row {i} opens alone',g.locator('.folds details[open]').count()==1 and d.locator('.pane').is_visible() and d.locator('.pane').bounding_box()['height']>200)
+    # features: today's day is right, pictures load, phones move with the scroll, laptops never move, and calm motion stays calm
+    import datetime; day=(datetime.datetime.now(datetime.UTC)+datetime.timedelta(hours=3)).day; end='th' if 10<day%100<14 else {1:'st',2:'nd',3:'rd'}.get(day%10,'th')
+    g.goto(U+'/features'); T('the day is today',g.locator('#day').inner_text()==f'It is the {day}{end}.',g.locator('#day').inner_text())
+    for d in (1,2,3,4,11,12,13,21,22,23,31):
+        k=C.new_page(); k.clock.set_fixed_time(datetime.datetime(2027,1,d,9,0)); k.goto(U+'/features'); want=f"It is the {d}{'th' if 10<d<14 else {1:'st',2:'nd',3:'rd'}.get(d%10,'th')}."; T('day '+want,k.locator('#day').inner_text()==want,k.locator('#day').inner_text()); k.close()
+    for w,h in((390,844),(1280,800)):
+        z=C.new_page(viewport=dict(width=w,height=h)); z.goto(U+'/features'); H=z.evaluate('document.body.scrollHeight')
+        for y in range(0,H,h//2): z.evaluate(f'scrollTo(0,{y})'); z.wait_for_timeout(90)
+        gone=z.evaluate("[...document.images].filter(i=>i.closest('main')&&!i.naturalWidth).map(i=>i.src)"); T(f'features pictures {w}',gone==[],gone)
+        at=lambda q:z.evaluate("q=>getComputedStyle(document.querySelector(q)).transform",q)
+        z.evaluate("scrollTo(0,document.querySelector('.f-sage').offsetTop-innerHeight*.5)"); z.wait_for_timeout(150); m1=at('.f-sage .mv'); z.evaluate("scrollBy(0,innerHeight*.6)"); z.wait_for_timeout(150); T(f'phone moves {w}',m1!=at('.f-sage .mv'))
+        T(f'laptops stay still {w}',z.evaluate("[...document.querySelectorAll('.pan')].every(p=>!p.closest('.mv')&&getComputedStyle(p).animationName=='none')"))
+        T(f'three people, all inside {w}',z.evaluate("[...document.querySelectorAll('.row figure')].length==3&&[...document.querySelectorAll('.row figcaption')].every(f=>{const r=f.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth})")); z.close()
+    q=C.new_context(viewport=dict(width=390,height=844),reduced_motion='reduce').new_page(); q.goto(U+'/features'); T('calm motion: nothing moves',q.evaluate("[...document.querySelectorAll('.mv')].every(m=>getComputedStyle(m).animationName=='none')")); q.context.close()
+    # the hero: words, name and phone never cover each other
+    for w,h in((390,844),(360,640),(768,1024),(1024,768),(1280,800),(1920,950)):
+        z=C.new_page(viewport=dict(width=w,height=h)); z.add_init_script("localStorage.setItem('dirisha-cookies','need')"); z.goto(U+'/'); z.wait_for_timeout(1700)
+        v=z.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),n=r('.word svg'),p=r('.s-phone img'),b=r('.lead .btn'),top=document.elementFromPoint(b.left+30,b.top+b.height/2);return [n.right<=p.left+4||p.top>=n.top+n.height*.45,!!top.closest('.lead')]})()"); T(f'hero {w}x{h}',all(v),v); z.close()
+    g.goto(U+'/')
     # the night opens wide and is fully open when it is on screen
     g.evaluate("scrollTo(0,document.querySelector('.night').offsetTop-innerHeight*.9)"); g.wait_for_timeout(200); v1=g.evaluate("getComputedStyle(document.querySelector('.night')).clipPath"); g.evaluate("scrollTo(0,document.querySelector('.night').offsetTop)"); g.wait_for_timeout(200); v2=g.evaluate("getComputedStyle(document.querySelector('.night')).clipPath"); T('night starts small',float(re.findall(r'([\d.]+)%',v1)[0])>10,v1); T('night fully open',all(float(x)==0 for x in re.findall(r'([\d.]+)%',v2)),v2)
     # page not found game
@@ -91,7 +94,8 @@ with sync_playwright() as p:
     for u in PG[:4]:
         g.goto(U+u)
         for i in g.evaluate("[...document.querySelectorAll('main img')].filter(i=>!i.closest('[hidden]')).map(i=>i.src.split('/').pop())"): seen_.setdefault(i,set()).add(u)
-    T('pictures do not repeat between pages',all(len(v)==1 or k=='dusk.webp' for k,v in seen_.items()),{k:v for k,v in seen_.items() if len(v)>1}); T('blog is gone',g.request.get(U+'/blog').status==404)
+    # app screens (a-) are on the home and the features page on purpose
+    T('pictures do not repeat between pages',all(len(v)==1 or k=='dusk.webp' or k.startswith('a-') for k,v in seen_.items()),{k:v for k,v in seen_.items() if len(v)>1}); T('blog is gone',g.request.get(U+'/blog').status==404)
     # questions, contact
     g.goto(U+'/questions')
     for i in range(g.locator('details').count()): g.locator('summary').nth(i).click(); T('question opens',g.locator('details p').nth(i).is_visible())
@@ -114,14 +118,7 @@ with sync_playwright() as p:
     c.set_offline(True); c.unroute('**/api/ask'); go.click(); g.wait_for_timeout(1600); T('offline is said plainly','You are offline' in g.locator('#failed').inner_text(),g.locator('#failed').inner_text()); c.set_offline(False); c.route('**/api/ask',api)
     mode['v']='ok'; n=len(sent); go.dblclick(); g.wait_for_timeout(250); T('button says Sending',g.locator('#talk [type=submit]').inner_text().strip()=='Sending',g.locator('#talk [type=submit]').inner_text()); g.locator('#talk [type=submit]').filter(has_text='Sent').wait_for(timeout=4000); T('then says Sent',True); g.locator('#done').wait_for(state='visible'); T('double click sends once',len(sent)==n+1,len(sent)-n); T('sent, thanks by first name',g.locator('#done h2').inner_text()=='Thank you, Test.' and '+254 712 345 678' in g.locator('#done').inner_text(),g.locator('#done').inner_text()); T('names the building',all(x in g.locator('#done').inner_text() for x in('12 homes','Rongai')),g.locator('#done').inner_text()); T('tab says sent',g.title()=='Sent | Dirisha'); g.wait_for_timeout(3800); T('every window lights up',g.locator('#lit .win.on').count()==15); T('one heading for readers',g.locator('h1:visible,h2:visible').first.inner_text()=='Thank you, Test.'); T('reader focus moves',g.evaluate("document.activeElement.id")=='done'); T('form is put away',not g.locator('#talk').is_visible()); T('stays on the page',g.url==U+'/contact'); T('what was sent',sent[-1]=={'name':'Test <b>Name','phone':'+254 712 345 678','where':'Rongai','homes':'12','website':''},sent[-1])
     for u in('/contact','/privacy'): g.goto(U+u); T('email address '+u,g.locator('a[href="mailto:dirisha@vorainternational.com"]').count()>=1)
-    # the phone: round by default, flat where that is kinder; the papers; the words search engines read
-    for n_,scr,flat in(('strong device',"Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8})",False),('data saving',"Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8});Object.defineProperty(navigator,'connection',{get:()=>({saveData:true})})",True),('2g',"Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>8});Object.defineProperty(navigator,'connection',{get:()=>({effectiveType:'2g'})})",True),('old phone',"Object.defineProperty(navigator,'hardwareConcurrency',{get:()=>2})",True)):
-        x=C.new_context(viewport=dict(width=390,height=844)); x.add_init_script(scr); q=x.new_page(); q.goto(U+'/'); v=q.evaluate("getComputedStyle(document.querySelector('.phone')).transform"); T('phone on '+n_,(v=='none')==flat,v)
-        for i in range(4): q.evaluate("i=>{const r=document.querySelector('.run');scrollTo({top:r.offsetTop+(i+.5)/4*(r.offsetHeight-innerHeight),behavior:'instant'})}",i); q.wait_for_timeout(200); T(f'phone step {i} on {n_}',q.locator('.phone').get_attribute('data-s')==str(i))
-        x.close()
-    for w in(320,360,390,540,600,768,900,1024,1100,1200,1290,1310,1390,1405,1440,1510,1530,1920,2560):
-        x=C.new_page(viewport=dict(width=w,height=900)); x.goto(U+'/'); v=x.evaluate("""()=>{const o=[];for(const d of document.querySelectorAll('.doc')){const b=d.getBoundingClientRect();if(!getComputedStyle(d,'::before').content.includes('SAMPLE'))o.push('no sample mark');for(const e of d.querySelectorAll('p,td,th,svg,strong')){const r=e.getBoundingClientRect();if(r.right>b.right+1||r.bottom>b.bottom-10||r.left<b.left-1)o.push('out '+e.textContent.slice(0,20))}}
-        const s=document.querySelector('.stamp').getBoundingClientRect();for(const e of document.querySelectorAll('.till .sum p,.till td')){const k=document.createRange();for(const n of e.childNodes){k.selectNodeContents(n);const r=k.getBoundingClientRect();if(r.width&&r.left<s.right-3&&r.right>s.left+3&&r.top<s.bottom-3&&r.bottom>s.top+3)o.push('stamp over '+n.textContent)}}return o}"""); T(f'papers fit {w}',not v,v); x.close()
+    # the words search engines read
     for u in PG[:-3]:
         h=g.request.get(U+u).text(); T('no h4 '+u,'<h4' not in h); T('no empty bold '+u,not re.search(r'<(b|strong)[^>]*>\s*</',h)); T('every picture described '+u,not re.search(r'<img(?![^>]*\salt=)',h)); T('page schema '+u,re.search(r'"@type":\s*"(WebPage|AboutPage|ContactPage|FAQPage)"',h)); 
         for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>',h): json.loads(m)
@@ -131,9 +128,9 @@ with sync_playwright() as p:
     for q,w in(('receipts','A receipt for every rent paid.'),('caretakers','Know which homes have paid.'),('constructor','Know who has paid the rent.'),('<b>x','Know who has paid the rent.')): g.goto(U+'/?for='+urllib.parse.quote(q)); T('front words '+q,g.locator('h1').inner_text().replace('\n',' ')==w)
     # next page is fetched early, pictures have a colour before they arrive, letters do not jump
     g.goto(U+'/')
-    with g.expect_request(lambda r:r.url.endswith('/about')) as rq: g.locator('.links a').nth(1).hover()
+    with g.expect_request(lambda r:r.url.endswith('/about')) as rq: g.locator('.links a').nth(2).hover()
     T('next page fetched early',rq.value.response() is not None and rq.value.response().status==200)
-    for u in('/','/about','/contact'): g.goto(U+u); v=g.evaluate("[...document.images].filter(i=>!i.matches('.block')&&getComputedStyle(i).backgroundImage=='none'&&getComputedStyle(i).backgroundColor=='rgba(0, 0, 0, 0)').map(i=>i.src)"); T('picture colours '+u,not v,v)
+    for u in('/','/about','/contact'): g.goto(U+u); v=g.evaluate("[...document.images].filter(i=>!i.matches('.block')&&!i.src.includes('/img/a-')&&getComputedStyle(i).backgroundImage=='none'&&getComputedStyle(i).backgroundColor=='rgba(0, 0, 0, 0)').map(i=>i.src)"); T('picture colours '+u,not v,v)
     for w in(390,1440):
         z=C.new_page(viewport=dict(width=w,height=844)); z.add_init_script("window.cls=0;new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(!e.hadRecentInput)cls+=e.value})).observe({type:'layout-shift',buffered:true})")
         import time as tm
@@ -147,7 +144,7 @@ with sync_playwright() as p:
     m=C.new_page(viewport=dict(width=390,height=844)); m.goto(U+'/'); m.locator('.menu').click(); m.wait_for_timeout(700); T('menu open',m.locator('.sheet a').first.is_visible() and m.locator('.menu').get_attribute('aria-expanded')=='true'); m.keyboard.press('Escape'); m.wait_for_timeout(700); T('menu shut',not m.locator('.sheet a').first.is_visible()); m.locator('.menu').click(); m.wait_for_timeout(600); m.locator('.sheet a',has_text='Questions').click(); m.wait_for_url('**/questions'); T('menu link',True)
     small=m.evaluate("[...document.querySelectorAll('button,.btn,.win')].filter(e=>e.offsetWidth&&(e.offsetHeight<40||e.offsetWidth<34)).map(e=>e.className+e.offsetWidth+'x'+e.offsetHeight)"); T('finger size',not small,small)
     # moving pages really uses the window opening
-    g.goto(U+'/'); g.evaluate("addEventListener('pageswap',e=>sessionStorage.vt=!!e.viewTransition)"); g.locator('.links a').nth(1).click(); g.wait_for_url('**/about'); T('page transition runs',g.evaluate('sessionStorage.vt')=='true'); 
+    g.goto(U+'/'); g.evaluate("addEventListener('pageswap',e=>sessionStorage.vt=!!e.viewTransition)"); g.locator('.links a').nth(2).click(); g.wait_for_url('**/about'); T('page transition runs',g.evaluate('sessionStorage.vt')=='true'); 
     for u in('/questions','/about'): g.goto(U+u); v=g.evaluate("[...document.querySelectorAll('*')].map(e=>getComputedStyle(e).viewTransitionName).filter(x=>x!='none')"); T('one name each '+u,len(v)==len(set(v)),v)
     # no script, calm motion, reading aids
     n=C.new_context(java_script_enabled=False).new_page(); n.goto(U+'/'); T('without script',n.locator('h1').is_visible() and n.locator('.slip').is_visible())

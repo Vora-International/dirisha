@@ -5,6 +5,7 @@
 Dirisha means window in Swahili. It is opening with a few landlords first. It is made by Vora International, Nairobi.
 
 - [Home](https://dirisha.vorainternational.com/)
+- [Features](https://dirisha.vorainternational.com/features): what it does, on real app screens
 - [Questions](https://dirisha.vorainternational.com/questions): how payments, readings, receipts and rental tax work
 - [About](https://dirisha.vorainternational.com/about)
 - [Early access](https://dirisha.vorainternational.com/contact)

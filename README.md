@@ -8,7 +8,7 @@ Website for Dirisha, rent software for landlords in Kenya. Made by Vora.
 
 ## Change something
 
-1. Words and pages: `source/web/gen.py`. Look: `source/web/src/site.css`. Behaviour: `source/web/src/site.js`.
+1. Words and pages: `source/web/gen.py`. Features page and the real app screens: `source/web/features.py`. Look: `source/web/src/site.css`. Behaviour: `source/web/src/site.js`.
 2. Build: `cd source/web && python3 gen.py`. The result is in `source/web/site`.
 3. Look at it: `python3 serve.py site 4100`, then open http://127.0.0.1:4100.
 4. Check it: `python3 test.py`.
