@@ -76,7 +76,7 @@ P['index']=page('index','Dirisha | Rent software for landlords in Kenya','Rent, 
 <section class="stage" aria-label="Dirisha" style-pad><div>
 <div class="word">{WORD}</div>
 <picture><source type="image/avif" media="(max-width:700px)" srcset="{{img/block-m.avif}}"><source type="image/avif" srcset="{{img/block.avif}}"><source media="(max-width:700px)" srcset="{{img/block-m.webp}}"><img class="block" src="{{img/block.webp}}" width="1872" height="1018" alt="A cream apartment block with fifteen windows under a clear blue sky" fetchpriority="high"></picture>
-<div class="card lead" data-lead><h1>Know who has paid the rent.</h1><p>Rent, water and electricity for every home, on one bill and in one list on your phone.</p>{btn('Ask for early access','{/contact}')}</div>
+<div class="card lead" data-lead><h1>Know who has paid the rent.</h1><p>Rent, water and electricity for every home, on one bill and in one list on your phone.</p>{btn('<span><span class="long">Ask for </span><span class="short">early access</span></span>','{/contact}')}</div>
 <div class="s-phone"><div class="mv lift"><picture><source type="image/avif" srcset="{{img/a-hero.avif}}"><img src="{{img/a-hero.webp}}" alt="Dirisha on a phone: 8 of 14 homes have paid" width="620" height="1269" decoding="async"></picture></div></div>
 </div></section>
 <section class="gap" id="what"><p class="say show">Dirisha is rent software for landlords in Kenya. <em class="br">Rent, water and electricity for every home, on one bill. You see who has paid, and you remind the rest in one tap.</em> <em class="br">The money goes straight to your own paybill, till or bank.</em></p></section>

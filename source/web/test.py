@@ -69,7 +69,7 @@ with sync_playwright() as p:
     # the hero: words, name and phone never cover each other
     for w,h in((390,844),(360,640),(768,1024),(1024,768),(1280,800),(1920,950)):
         z=C.new_page(viewport=dict(width=w,height=h)); z.add_init_script("localStorage.setItem('dirisha-cookies','need')"); z.goto(U+'/'); z.wait_for_timeout(1700)
-        v=z.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),n=r('.word svg'),p=r('.s-phone img'),b=r('.lead .btn'),top=document.elementFromPoint(b.left+30,b.top+b.height/2);return [n.right<=p.left+4||p.top>=n.top+n.height*.45,!!top.closest('.lead')]})()"); T(f'hero {w}x{h}',all(v),v); z.close()
+        v=z.evaluate("(()=>{const r=q=>document.querySelector(q).getBoundingClientRect(),n=r('.word svg'),p=r('.s-phone img'),b=r('.lead .btn'),l=r('.lead'),top=document.elementFromPoint(b.left+30,b.top+b.height/2);return [n.right<=p.left+4||p.top>=n.top+n.height*.45,!!top.closest('.lead'),innerWidth>900||l.height<90]})()"); T(f'hero {w}x{h}',all(v),v); z.close()
     g.goto(U+'/')
     # the night opens wide and is fully open when it is on screen
     g.evaluate("scrollTo(0,document.querySelector('.night').offsetTop-innerHeight*.9)"); g.wait_for_timeout(200); v1=g.evaluate("getComputedStyle(document.querySelector('.night')).clipPath"); g.evaluate("scrollTo(0,document.querySelector('.night').offsetTop)"); g.wait_for_timeout(200); v2=g.evaluate("getComputedStyle(document.querySelector('.night')).clipPath"); T('night starts small',float(re.findall(r'([\d.]+)%',v1)[0])>10,v1); T('night fully open',all(float(x)==0 for x in re.findall(r'([\d.]+)%',v2)),v2)

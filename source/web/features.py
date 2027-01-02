@@ -75,7 +75,9 @@ JS='''(function(d){
 CSS+='''
 .fx{margin:10px;padding:0;border-radius:var(--r)}.fx .btn{letter-spacing:-.01em}
 .f-top .f-in{padding-top:clamp(112px,13vw,150px)}
-.s-phone{position:absolute;right:clamp(28px,5cqw,90px);bottom:-7cqh;width:min(25cqw,42cqh);perspective:1500px;animation:rise 1.1s .5s var(--ease) both}.stage .lead{z-index:2}.s-phone img{width:100%;height:auto;filter:drop-shadow(0 26px 34px #0b122059)}
+.s-phone{position:absolute;right:clamp(28px,5cqw,90px);bottom:-7cqh;width:min(25cqw,42cqh);perspective:1500px;animation:rise .7s .1s var(--ease) both}.stage .lead{z-index:2;animation-delay:.1s}.s-phone img{width:100%;height:auto;filter:drop-shadow(0 26px 34px #0b122059)}
 @media(min-width:901px){.stage>div{--nw:min(61cqw,150cqh)}.word{left:35.5%}}
-@media(max-width:900px){.s-phone{right:auto;bottom:auto;left:50%;top:38.5cqh;width:min(66cqw,48cqh);margin-left:max(-33cqw,-24cqh)}.stage .lead{background:#fffffff2}}
+@media(max-width:900px){.s-phone{right:auto;bottom:auto;left:50%;top:calc(var(--roof) + 3cqh);width:min(70cqw,50cqh);margin-left:max(-35cqw,-25cqh)}
+/* on a phone the words sit in one small bar, so the app behind it can be seen */
+.stage .lead{display:flex;align-items:center;justify-content:space-between;gap:12px;left:12px;right:12px;bottom:12px;width:auto;max-width:460px;margin-inline:auto;padding:7px 7px 7px 22px;border-radius:99px;background:#fff;box-shadow:0 14px 34px -10px #0b122066}.stage .lead h1{margin:0;font-size:clamp(16px,4.7vw,20px);line-height:1.15;letter-spacing:-.03em;max-width:9.5em}.stage .lead p,.lead .long{display:none}.stage .lead .btn{min-height:54px;padding:5px 5px 5px 18px;font-size:16px;gap:10px;flex:none}.stage .lead .btn i{width:44px;height:44px}.lead .short::first-letter{text-transform:uppercase}.lead .short{display:inline-block}}
 '''
